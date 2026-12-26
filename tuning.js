@@ -1,11 +1,17 @@
 const standardNotes=[40,45,50,55,59,64]
 const notes=[...standardNotes]
 const hz=m=>440*2**((m-69)/12)
-let ctx,voices=[]
+let ctx,voices=[],oscillators=[]
 function silence(){
  if(!ctx)return
  const t=ctx.currentTime
- for(const g of voices){g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.009)}
+ for(const g of voices){
+  if(g.gain.cancelAndHoldAtTime)g.gain.cancelAndHoldAtTime(t)
+  else g.gain.cancelScheduledValues(t)
+  g.gain.setTargetAtTime(0,t,.005)
+ }
+ for(const osc of oscillators)osc.stop(t+.025)
+ oscillators=[]
  voices=[]
 }
 function tone(midi,t,len,ref=false){
@@ -20,6 +26,7 @@ function tone(midi,t,len,ref=false){
   osc.frequency.value=f*(i+1)
   level.gain.value=a
   osc.connect(level).connect(gain)
+  oscillators.push(osc)
   osc.start(t);osc.stop(t+len)
  })
 }
@@ -37,8 +44,9 @@ function setupTuning(defaultMode, beforeOpen=()=>{}){
    <button id="flat">E♭ Standard<small>На пів тону нижче</small></button>
   </div>
   <p id="guide"></p>
-  <p>Почни з найтовстішої струни (6). Натисни на ноту й порівняй її з відкритою струною.</p>
+  <p>Почни з найтовстішої струни (6). Натисни на ноту, щоб почути її 6 разів. Натисни ще раз для зупинки або вибери іншу струну.</p>
   <div id="strings"></div>
+  <div id="repeatStatus" role="status"></div>
   <p id="sharpNames">Ті самі ноти з дієзами — D♯ · G♯ · C♯ · F♯ · A♯ · D♯.</p>
   <small>Для тюнера вибери Chromatic і A4 = 440 Гц. Після налаштування перевір усі струни ще раз. Кнопки дають еталонний звук без мікрофона.</small>`
  document.body.append(modal)
@@ -47,8 +55,40 @@ function setupTuning(defaultMode, beforeOpen=()=>{}){
  function remember(mode){
   try{localStorage.setItem(key,mode)}catch{}
  }
+ let active=null,timer
+ function stopReference(){
+  clearTimeout(timer)
+  if(active){
+   silence()
+   active.classList.remove('on')
+   active.setAttribute('aria-pressed','false')
+   active=null
+  }
+  get('repeatStatus').textContent=''
+ }
+ function reference(button,i,name){
+  const wasActive=active===button
+  stopReference()
+  if(wasActive)return
+  ready();silence()
+  active=button
+  button.classList.add('on')
+  button.setAttribute('aria-pressed','true')
+  const start=ctx.currentTime+.01,interval=3,count=6
+  // Schedule against the audio clock so timer throttling cannot change the spacing.
+  for(let n=0;n<count;n++)tone(notes[i],start+n*interval,interval,true)
+  function showCount(){
+   const elapsed=Math.max(0,ctx.currentTime-start)
+   const n=Math.floor(elapsed/interval)
+   if(n>=count){stopReference();return}
+   get('repeatStatus').textContent='Струна '+(6-i)+' · '+name+' · '+(n+1)+' з '+count
+   timer=setTimeout(showCount,Math.max(30,((n+1)*interval-elapsed)*1000+15))
+  }
+  showCount()
+ }
+ window.addEventListener('pagehide',stopReference)
  function select(mode){
-  silence()
+  stopReference()
   const standard=mode==='standard'
   const names=standard?Array.from('EADGBE'):['E♭','A♭','D♭','G♭','B♭','E♭']
   get('standard').setAttribute('aria-pressed',standard)
@@ -67,10 +107,10 @@ function setupTuning(defaultMode, beforeOpen=()=>{}){
    notes[i]=standardNotes[i]-(standard?0:1)
    const b=document.createElement('button')
    b.innerHTML='<small>'+ (6-i)+' стр.</small>'+name+'<small>'+hz(notes[i]).toFixed(1)+' Гц</small>'
+   b.setAttribute('aria-pressed','false')
    b.onclick=()=>{
     remember(mode)
-    ready();silence();tone(notes[i],ctx.currentTime,5,true)
-    get('strings').querySelectorAll('button').forEach(el=>el.classList.toggle('on',b===el))
+    reference(b,i,name)
    }
    get('strings').append(b)
   })
@@ -91,5 +131,5 @@ function setupTuning(defaultMode, beforeOpen=()=>{}){
  get('tune').onclick=()=>{beforeOpen();modal.showModal()}
  if(card)card.onclick=get('tune').onclick
  get('closeTuning').onclick=()=>modal.close()
- modal.onclose=()=>{silence();get('strings').querySelector('.on')?.classList.remove('on')}
+ modal.onclose=stopReference
 }
