@@ -5,6 +5,7 @@
 <meta name="theme-color" content="#122625">
 <meta name="description" content="Mark's Guitar — пісні для гри на гітарі з інтерактивними акордами, налаштуванням строю та керуванням темпом.">
 <title>Mark's Guitar · Бібліотека пісень</title>
+<link rel="stylesheet" href="tuning.css">
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#1d302e;background:#f6f6f1;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -33,11 +34,14 @@ main.wrap{padding:18px 14px}h2{font-size:19px;margin-bottom:12px}a{padding:12px;
 .cover{width:70px;align-self:flex-start}h3{font-size:22px}.info p{font-size:14px}.tags{margin-left:-82px;margin-top:26px}
 .open{position:absolute;right:9px;top:24px;width:36px;margin:0}.tags span{font-size:12px;padding:3px 7px}
 }
+#tune{margin-left:auto;background:#132422bb;border:1px solid #ffffff70;color:white;border-radius:22px;padding:8px 14px;font:inherit;font-weight:500;cursor:pointer}
+#tune:hover{background:#162d2c}
+@media(max-width:390px){#tune{padding:7px 9px;font-size:12px}.brand{gap:5px;font-size:12px}}
 </style>
 <header>
 <svg id="art" viewBox="0 0 1440 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
 <div class="wrap">
-<div class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ff945f" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 10v4m4-8v12m4-16v20m4-16v12m4-10v8m4-6v4"/></svg>Гітарна практика</div>
+<div class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ff945f" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 10v4m4-8v12m4-16v20m4-16v12m4-10v8m4-6v4"/></svg>Гітарна практика<button id="tune">Налаштувати гітару</button></div>
 <h1>Mark's Guitar</h1>
 <p>Обери пісню та грай у своєму темпі.</p>
 </div>
@@ -52,4 +56,6 @@ main.wrap{padding:18px 14px}h2{font-size:19px;margin-bottom:12px}a{padding:12px;
 </a>
 </main>
 <script src="landscape.js"></script>
+<script src="tuning.js"></script>
+<script>setupTuning('standard')</script>
 </html>

@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nutshell · Mark's Guitar</title>
+<link rel="stylesheet" href="tuning.css">
 <style>
 *{box-sizing:border-box}
 :root{--ink:#1d302e;--muted:#60706e;--line:#e4e6df;--paper:#f6f6f1;--rust:#ae4421;--orange:#f7834e;--peach:#fff0e5;--top:134px}
@@ -91,9 +92,6 @@ h3{font-size:16px}
 dialog{border:none;border-radius:18px;color:inherit;max-width:min(94vw,540px);padding:24px;box-shadow:0 25px 100px #0002}
 dialog::backdrop{background:#102524a8}
 dialog p{margin:12px 0}
-#strings{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:18px 0}
-#strings button{flex-direction:column;font-size:19px;padding:12px 0}
-#strings small{font-weight:400;font-size:12px}
 .action{background:var(--ink);color:white;padding:11px 16px;border-radius:10px;justify-content:center;font-weight:600;margin:12px 0;width:100%}
 .action:hover{color:#ffb792}
 #fileName{overflow-wrap:anywhere}
@@ -114,7 +112,7 @@ header{height:222px}#art{width:125%;left:-22%}nav{height:60px}
 #art{width:155%;left:-50%}.artist{font-size:16px;gap:9px}.artist a{padding-left:9px;font-size:12px}.brand{font-size:12px}.ghost{padding:8px 10px;font-size:12px}
 #jump button{padding:6px 9px;font-size:13px}#jump{gap:4px;padding:12px 0;flex-wrap:wrap}main{margin-top:12px}h2{font-size:18px}
 .chords{grid-template-columns:40% 24% 13% 13%}.chord{font-size:15px;padding:4px 7px}.words{font-size:15px}.repeat{font-size:11px;right:5px}.row{padding:10px 6px 10px 9px}
-#shapes{gap:4px}.shape svg{height:auto}.shape{font-size:15px}#strings{grid-template-columns:repeat(3,1fr)}
+#shapes{gap:4px}.shape svg{height:auto}.shape{font-size:15px}
 }
 
 @media(min-width:601px){
@@ -137,7 +135,7 @@ header{height:222px}#art{width:125%;left:-22%}nav{height:60px}
 <header>
 <svg id="art" viewBox="0 0 1440 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
 <div class="wrap">
-<nav class="flex between"><a href="index.html" class="brand flex" aria-label="Mark's Guitar — до бібліотеки"><span data-icon="wave"></span>Mark's Guitar</a><button class="ghost" id="tune"><span data-icon="tune"></span>Налаштувати гітару</button></nav>
+<nav class="flex between"><a href="index.html" class="brand flex" aria-label="Mark's Guitar — до бібліотеки"><span data-icon="wave"></span>Mark's Guitar</a><button class="ghost" id="tune"><span data-icon="tune"></span>Стрій · <span id="tuneLabel">E♭ Standard</span></button></nav>
 <h1>Nutshell</h1>
 <div class="artist flex">Alice in Chains <a href="https://music.youtube.com/watch?v=_siJRgDlddY" target="_blank" rel="noopener">YouTube Music <span data-icon="external"></span></a></div>
 </div>
@@ -180,14 +178,6 @@ header{height:222px}#art{width:125%;left:-22%}nav{height:60px}
 </aside>
 </main>
 </div>
-<dialog id="tuning">
-<div class="flex between"><h2>Стрій E♭ Standard</h2><button class="icon" data-icon="close" title="Закрити"></button></div>
-<p>Послаб кожну струну на пів тону від стандартного строю. Каподастр не потрібен. Грай звичні форми акордів.</p>
-<p>Почни з найтовстішої струни (6). Натисни на ноту, щоб почути зразок, і порівняй зі звуком відкритої струни.</p>
-<div id="strings"></div>
-<p class="note">Якщо хроматичний тюнер показує дієзи, шукай <b>D♯ · G♯ · C♯ · F♯ · A♯ · D♯</b>. Вибери режим Chromatic і A4 = 440 Гц. Повільно опусти звук трохи нижче цілі, потім підтягни до центру шкали. Наприкінці перевір усі струни ще раз.</p>
-<small>Кнопки дають еталонний звук. Мікрофон не використовується.</small>
-</dialog>
 <dialog id="files">
 <div class="flex between"><h2>Гра під запис</h2><button class="icon" data-icon="close" title="Закрити"></button></div>
 <p>YouTube Music відкривається в окремій вкладці. Для спільної паузи пробілом вибери свій аудіофайл на цьому пристрої.</p>
@@ -200,6 +190,7 @@ header{height:222px}#art{width:125%;left:-22%}nav{height:60px}
 </dialog>
 <audio id="audio" preload="metadata"></audio>
 <script src="landscape.js"></script>
+<script src="tuning.js"></script>
 <script>
 const $=id=>document.getElementById(id)
 const paths={
@@ -218,31 +209,8 @@ hand:'M3 5h18M3 12h18M3 19h18M6 3v18M12 3v18M18 3v18',
 right:'m9 6 6 6-6 6',close:'M5 5l14 14m0-14L5 19'}
 function icon(n,size=18){return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="'+(['prev','next','play','pause'].includes(n)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[n]+'"/></svg>'}
 document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon,e.id==='play'?24:e.dataset.icon==='wave'?26:18))
-const notes=[39,44,49,54,58,63],hz=m=>440*2**((m-69)/12)
+
 const shapes={Em7:['022033','012034'],G:['320033','210034'],D:['xx0232','000132'],Cadd9:['x32033','021034']}
-let ctx,voices=[]
-function silence(){
- if(!ctx)return
- const t=ctx.currentTime
- for(const g of voices){g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.009)}
- voices=[]
-}
-function tone(midi,t,len,ref=false){
- const gain=ctx.createGain(),f=hz(midi)
- voices.push(gain)
- gain.connect(ctx.destination)
- gain.gain.setValueAtTime(0,t)
- gain.gain.linearRampToValueAtTime(ref?.19:.076,t+.007)
- gain.gain.exponentialRampToValueAtTime(.0001,t+len)
- ;[1,.43,.18,.09,.04].forEach((a,i)=>{
-  const osc=ctx.createOscillator(),level=ctx.createGain()
-  osc.frequency.value=f*(i+1)
-  level.gain.value=a
-  osc.connect(level).connect(gain)
-  osc.start(t);osc.stop(t+len)
- })
-}
-function ready(){ctx??=new AudioContext();if(ctx.state==='suspended')ctx.resume()}
 function strum(name){
  silence()
  const t=ctx.currentTime+.006
@@ -265,18 +233,7 @@ for(const [name,shape] of Object.entries(shapes)){
  b.onclick=()=>{pause();ready();strum(name)}
  $('shapes').append(b)
 }
-;['E♭','A♭','D♭','G♭','B♭','E♭'].forEach((name,i)=>{
- const b=document.createElement('button')
- b.className='control'
- b.innerHTML='<small>'+ (6-i)+' · '+'EADGBE'[i]+' ↓</small>'+name+'<small>'+hz(notes[i]).toFixed(1)+' Гц</small>'
- b.onclick=()=>{
-  ready();silence();tone(notes[i],ctx.currentTime,5,true)
-  document.querySelectorAll('#strings button').forEach(el=>el.classList.toggle('on',b===el))
- }
- $('strings').append(b)
-})
-$('tune').onclick=$('tuneCard').onclick=()=>{pause();$('tuning').showModal()}
-$('tuning').onclose=()=>{silence();document.querySelectorAll('#strings button').forEach(el=>el.classList.remove('on'))}
+setupTuning('flat',pause)
 document.querySelectorAll('dialog .icon').forEach(b=>b.onclick=()=>b.closest('dialog').close())
 const vocal='Whoooooooooo Whooooooo |Whoooo'
 const parts=[
