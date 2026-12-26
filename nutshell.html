@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nutshell · Mark's Guitar</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1d302e;--muted:#60706e;--line:#e4e6df;--paper:#f6f6f1;--rust:#ae4421;--orange:#f7834e;--peach:#fff0e5;--top:134px}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,select,input{font:inherit;color:inherit;accent-color:var(--rust)}
+button,select,a{touch-action:manipulation;cursor:pointer}
+button,select{background:transparent;border:0;padding:0}
+button:hover,select:hover,a:hover{color:var(--rust)}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid #e99054;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+.wrap{width:min(1110px,93%);margin:auto}
+header{height:250px;position:relative;background:#122625;color:white;overflow:hidden}
+#art{position:absolute;height:100%;width:100%;inset:0}
+header .wrap{position:relative}
+.flex,button,a{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
+.brand{color:white;text-decoration:none;font-size:16px;font-weight:650;letter-spacing:.04em}
+nav{height:68px}
+.brand:hover{color:#ffb792}.brand svg{color:#ff945f}
+.ghost{padding:9px 14px;border:1px solid #ffffff50;background:#13242299;border-radius:22px;font-size:13px;color:white;text-decoration:none}
+.ghost:hover{color:white;background:#162d2c}
+h1{font-size:clamp(48px,6vw,74px);margin:9px 0 2px;letter-spacing:-.05em;line-height:1.13}
+.artist{font-size:18px;color:#d4dfd9;font-weight:500;gap:16px}
+.artist a{color:#fff;font-size:13px;border-left:1px solid #ffffff50;padding-left:16px;text-decoration:none;gap:5px}
+.artist a:hover{text-decoration:underline}
+.card{background:white;border-radius:18px;border:1px solid var(--line);box-shadow:0 2px 3px #16282603;min-width:0}
+#bar{position:sticky;top:6px;margin-top:-38px;z-index:3;box-shadow:0 5px 20px #1226230c;padding:16px 22px 10px}
+#tools{display:flex;align-items:center;gap:18px}
+#play{background:var(--orange);color:#182725;width:48px;height:48px;border-radius:50%;justify-content:center}
+#play:hover{background:#ff9867}
+#transport{gap:14px}
+.icon{padding:5px;justify-content:center}
+#now{min-width:124px;flex:1}
+#now b{display:block;font-size:16px}
+small,.small{display:block;font-size:13px;color:var(--muted)}
+kbd{font:inherit;padding:1px 5px;border:1px solid #d5dad6;border-radius:5px}
+.control{font-size:14px;font-weight:550;white-space:nowrap;gap:6px;border-radius:10px;padding:9px 11px;background:#f3f5f1}
+.control:hover{background:#e8ede7;color:var(--ink)}
+.control.on{background:#ffeadb;color:#9c3816}
+.control select{max-width:122px}
+#bpm{width:3.25em;background:transparent;border:0;font-weight:650;text-align:right;padding:0}
+#progress{gap:14px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;margin-top:8px}
+#seek{width:100%;margin:0;cursor:pointer;height:20px;appearance:none;background:transparent}
+#seek::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--orange) var(--pct),#e6e9e3 var(--pct));height:5px;border-radius:10px}
+#seek::-webkit-slider-thumb{appearance:none;background:#d85729;height:13px;width:13px;border-radius:100%;margin-top:-4px}
+#sync{flex-wrap:wrap;margin-top:6px;font-size:13px;gap:12px}
+#sync button{font-weight:600;color:var(--rust)}
+main{display:grid;grid-template-columns:1.95fr 1fr;gap:22px;margin:22px 0 50px;align-items:start}
+aside{position:sticky;top:var(--top);display:grid;gap:16px}
+.panel{padding:22px}
+h2,h3,p{margin:0}
+h2{font-size:20px;letter-spacing:-.03em}
+h3{font-size:16px}
+#jump{display:flex;gap:7px;overflow:auto;padding:16px 0 20px;border-bottom:1px solid var(--line)}
+#jump button{border-radius:24px;padding:7px 15px;font-size:14px;white-space:nowrap;font-weight:550;background:#f3f5f1}
+#jump .active{color:white;background:var(--ink)}
+#follow{font-size:13px;font-weight:550;color:var(--muted)}
+#follow.on{color:#28644e}
+.section{padding:21px 0 10px}
+.section h3{display:flex;align-items:center;gap:12px}
+.section h3:before{content:attr(data-n);font-size:12px;letter-spacing:.08em;color:#81908a;font-weight:500}
+.section+.section{border-top:1px solid var(--line);margin-top:8px}
+.rows{margin-top:10px}
+.row{position:relative;padding:13px 15px;border-radius:11px;scroll-margin-top:var(--top);cursor:pointer}
+.row:hover{background:#f6f7f3}
+.row.active{background:var(--peach);box-shadow:inset 3px 0 #e9733e}
+.chords{display:grid;grid-template-columns:48% 22% 12% 12%;align-items:center}
+.chord{display:block;width:fit-content;font-weight:650;font-size:16px;background:#edf1ec;padding:3px 10px;border-radius:7px;color:#23483f;letter-spacing:-.02em}
+.chord:hover{background:#dbe5d9}
+.row.active .chord{background:#fffaf6}
+.row .chord.active{background:#bb4b23;color:white}
+.words{font-size:16px;line-height:1.55;margin-top:6px;color:#364342}
+.words span{border-radius:4px}
+.words span.active{color:#9e3a18;text-decoration:underline;text-underline-offset:4px}
+.repeat{position:absolute;right:9px;top:18px;color:var(--muted);font-size:13px;font-weight:550}
+#shapes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}
+.shape{display:flex;flex-direction:column;align-items:center;padding:9px 0 10px;border-radius:12px;border:1px solid var(--line);font-size:17px;font-weight:650;gap:2px}
+.shape.active{border-color:#ed9a6f;background:#fff3e9;color:#a7421c}
+.shape svg{width:100%;height:100px}
+.note{font-size:14px;color:#4a5d58;margin-top:10px}
+#hint{border-top:1px solid var(--line);padding-top:12px}
+#tuneCard{padding:18px 22px;width:100%;text-align:left;justify-content:space-between}
+#tuneCard strong{display:block;margin-bottom:4px}
+@media(max-width:365px){#tools{gap:4px}#tools .control{padding:9px 5px}#loop{max-width:95px}#now small{font-size:10px}}
+dialog{border:none;border-radius:18px;color:inherit;max-width:min(94vw,540px);padding:24px;box-shadow:0 25px 100px #0002}
+dialog::backdrop{background:#102524a8}
+dialog p{margin:12px 0}
+#strings{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:18px 0}
+#strings button{flex-direction:column;font-size:19px;padding:12px 0}
+#strings small{font-weight:400;font-size:12px}
+.action{background:var(--ink);color:white;padding:11px 16px;border-radius:10px;justify-content:center;font-weight:600;margin:12px 0;width:100%}
+.action:hover{color:#ffb792}
+#fileName{overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:1000px){
+#tools{gap:9px}.control{padding:9px 8px}#transport{gap:7px}.panel{padding:16px}main{gap:14px}#jump button{padding:7px 11px}.row{padding-left:10px}
+}
+@media(max-width:850px){
+#tools{flex-wrap:wrap}#now{flex:auto}#source{order:1}#tempo,#clicker,#sound,#loopBox{order:2}#clicker{margin-left:auto}
+#bar{padding:12px 14px 6px}main{grid-template-columns:1fr}aside{position:static;grid-row:1;gap:0}
+#shapes{grid-template-columns:repeat(4,1fr);margin:8px 0 0}.shape svg{height:80px}.shape{padding:5px 0}
+#tuneCard,#hint,aside .small{display:none}.panel{padding:14px}
+header{height:222px}#art{width:125%;left:-22%}nav{height:60px}
+}
+@media(max-width:600px){
+#tools{gap:7px}#play{width:41px;height:41px}#now{min-width:0}#now b{font-size:14px}#now small{font-size:11px}#source span,#spaceHint,#loopBox svg{display:none}
+#clicker{margin:0}.control{font-size:13px}#sound{margin-left:auto}#transport{gap:4px}#bar{top:0;padding:10px 10px 4px}#progress{margin-top:4px}
+#art{width:155%;left:-50%}.artist{font-size:16px;gap:9px}.artist a{padding-left:9px;font-size:12px}.brand{font-size:12px}.ghost{padding:8px 10px;font-size:12px}
+#jump button{padding:6px 9px;font-size:13px}#jump{gap:4px;padding:12px 0;flex-wrap:wrap}main{margin-top:12px}h2{font-size:18px}
+.chords{grid-template-columns:40% 24% 13% 13%}.chord{font-size:15px;padding:4px 7px}.words{font-size:15px}.repeat{font-size:11px;right:5px}.row{padding:10px 6px 10px 9px}
+#shapes{gap:4px}.shape svg{height:auto}.shape{font-size:15px}#strings{grid-template-columns:repeat(3,1fr)}
+}
+
+@media(min-width:601px){
+ .row:has(.words span:nth-child(2)){display:grid;grid-template-columns: minmax(48%,max-content) minmax(108px,1fr) 11% 11%}
+ .row:has(.words span:nth-child(2)) .chords,.words:has(span:nth-child(2)){display:contents}
+ .words:has(span:nth-child(2)) span{margin-top:7px;min-width:0}
+ .words:has(span:nth-child(2)) span:first-child{padding-right:7px}
+}
+@media(max-width:850px){
+ #rateBox{order:2}
+ #now{flex:1 1 calc(100% - 330px)}
+ #tools{gap:7px}
+ #source{margin-left:auto}
+}
+@media(max-width:600px){
+ #now{flex:1 1 calc(100% - 185px)}
+ #jump button{flex-grow:1;justify-content:center}
+}
+</style>
+<header>
+<svg id="art" viewBox="0 0 1440 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+<div class="wrap">
+<nav class="flex between"><a href="index.html" class="brand flex" aria-label="Mark's Guitar — до бібліотеки"><span data-icon="wave"></span>Mark's Guitar</a><button class="ghost" id="tune"><span data-icon="tune"></span>Налаштувати гітару</button></nav>
+<h1>Nutshell</h1>
+<div class="artist flex">Alice in Chains <a href="https://music.youtube.com/watch?v=_siJRgDlddY" target="_blank" rel="noopener">YouTube Music <span data-icon="external"></span></a></div>
+</div>
+</header>
+<div class="wrap">
+<div class="card" id="bar">
+<div id="tools">
+<div class="flex" id="transport">
+<button class="icon" id="prev" title="Попередній рядок (←)" data-icon="prev"></button>
+<button id="play" title="Грати / пауза (пробіл)" data-icon="play"></button>
+<button class="icon" id="next" title="Наступний рядок (→)" data-icon="next"></button>
+</div>
+<div id="now"><b id="position"></b><small id="status"></small></div>
+<button id="clicker" class="control" data-icon="tempo" aria-pressed="false" title="Метроном"></button>
+<label id="tempo" class="control flex" title="Темп навчальної вправи"><input id="bpm" type="number" min="35" max="180" value="70" aria-label="Ударів на хвилину">BPM</label>
+<label id="rateBox" class="control flex" hidden><select id="rate" aria-label="Швидкість аудіо"><option>0.5×</option><option>0.65×</option><option>0.75×</option><option>0.85×</option><option selected>1×</option></select></label>
+<button class="control" id="sound" title="Звук акордів"></button>
+<label class="control flex" id="loopBox"><span data-icon="loop"></span><select id="loop" aria-label="Повтор"><option value="none">Без повтору</option><option value="row">Рядок</option><option value="section">Розділ</option><option value="all">Уся пісня</option></select></label>
+<button class="control" id="source" title="Вибрати джерело звуку"><i data-icon="music"></i><span id="sourceLabel">Моє аудіо</span></button>
+</div>
+<div id="sync" class="flex" hidden><button id="mark"></button><button id="undo">Скасувати мітку</button><span id="marks"></span></div>
+<div id="progress" class="flex"><span id="elapsed"></span><input type="range" min="0" max="10000" value="0" id="seek" aria-label="Позиція відтворення"><span id="total"></span></div>
+</div>
+<main>
+<article class="card panel">
+<div class="flex between"><h2>Акорди й текст</h2><button class="on" id="follow"><span data-icon="follow"></span>Автопрокрутка</button></div>
+<div id="jump"></div>
+<div id="song"></div>
+<p class="small">Клавіші ← і → перемикають рядки. Кнопка з метрономом біля BPM вмикає відлік. Натисни на схему акорду, щоб послухати його окремо.</p><br><p class="small">Навчальний ритм умовний. На Cadd9 відведено 8 ударів, на Em7 — 4, на G і D — по 2. У соло показано акомпанемент.</p>
+<a href="index.html" style="color:var(--rust);margin-top:20px;text-decoration:none">← Усі пісні</a>
+</article>
+<aside>
+<div class="card panel">
+<div class="flex between"><h2>Аплікатури</h2><span data-icon="hand"></span></div>
+<div id="shapes"></div>
+<small class="small">× — не грати · ○ — відкрита струна<br>1–4 — пальці від вказівного до мізинця.</small>
+<p id="hint" class="note">Залишай безіменний палець на 3-му ладу другої струни під час усіх переходів.</p>
+</div>
+<button class="card" id="tuneCard"><div><strong>Стрій на пів тону нижче</strong><small> E♭ &nbsp; A♭ &nbsp; D♭ &nbsp; G♭ &nbsp; B♭ &nbsp; E♭ · Без каподастра</small></div><i data-icon="right"></i></button>
+</aside>
+</main>
+</div>
+<dialog id="tuning">
+<div class="flex between"><h2>Стрій E♭ Standard</h2><button class="icon" data-icon="close" title="Закрити"></button></div>
+<p>Послаб кожну струну на пів тону від стандартного строю. Каподастр не потрібен. Грай звичні форми акордів.</p>
+<p>Почни з найтовстішої струни (6). Натисни на ноту, щоб почути зразок, і порівняй зі звуком відкритої струни.</p>
+<div id="strings"></div>
+<p class="note">Якщо хроматичний тюнер показує дієзи, шукай <b>D♯ · G♯ · C♯ · F♯ · A♯ · D♯</b>. Вибери режим Chromatic і A4 = 440 Гц. Повільно опусти звук трохи нижче цілі, потім підтягни до центру шкали. Наприкінці перевір усі струни ще раз.</p>
+<small>Кнопки дають еталонний звук. Мікрофон не використовується.</small>
+</dialog>
+<dialog id="files">
+<div class="flex between"><h2>Гра під запис</h2><button class="icon" data-icon="close" title="Закрити"></button></div>
+<p>YouTube Music відкривається в окремій вкладці. Для спільної паузи пробілом вибери свій аудіофайл на цьому пристрої.</p>
+<button class="action" id="choose">Вибрати аудіофайл</button>
+<input hidden id="upload" type="file" accept="audio/*,.m4a,.mp3,.wav,.flac">
+<div id="fileName" class="note"></div>
+<p>Спочатку акорди розподілено приблизно за тривалістю запису. Щоб уточнити їх, запусти запис з початку й натискай <b>M</b> на початку кожного вказаного акорду. Можна сповільнити запис або поставити його на паузу.</p>
+<small>Мітки зберігаються в цьому браузері за назвою й розміром файлу, якщо сховище доступне. Сам файл залишається на пристрої. Після перезапуску вибери його знову.</small>
+<button class="action" id="practice">Повернутися до навчального ритму</button>
+</dialog>
+<audio id="audio" preload="metadata"></audio>
+<script src="landscape.js"></script>
+<script>
+const $=id=>document.getElementById(id)
+const paths={
+wave:'M2 10v4m4-8v12m4-16v20m4-16v12m4-10v8m4-6v4',
+tune:'M3 6h5m4 0h9M3 18h10m4 0h4M8 3v6m9 6v6M3 12h10m4 0h4m-8-3v6',
+external:'M6 18 18 6M7 6h11v11',
+play:'M7 4 20 12 7 20Z',pause:'M6 5h4v14H6zM14 5h4v14h-4z',
+prev:'M5 5v14M19 5 9 12l10 7z',next:'M19 5v14M5 5l10 7-10 7z',
+tempo:'M4 20 10 4h4l6 16H4zm7-5 8-11M8 15h8',
+loop:'M17 2l4 4-4 4M3 12V9q0-3 3-3h15M7 22l-4-4 4-4m14-2v3q0 3-3 3H3',
+music:'M9 17V5l12-2v12M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0',
+volume:'M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14',
+mute:'M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6',
+follow:'M5 4h14M5 20h14M12 7v10l-4-4m4 4 4-4',
+hand:'M3 5h18M3 12h18M3 19h18M6 3v18M12 3v18M18 3v18',
+right:'m9 6 6 6-6 6',close:'M5 5l14 14m0-14L5 19'}
+function icon(n,size=18){return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="'+(['prev','next','play','pause'].includes(n)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[n]+'"/></svg>'}
+document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon,e.id==='play'?24:e.dataset.icon==='wave'?26:18))
+const notes=[39,44,49,54,58,63],hz=m=>440*2**((m-69)/12)
+const shapes={Em7:['022033','012034'],G:['320033','210034'],D:['xx0232','000132'],Cadd9:['x32033','021034']}
+let ctx,voices=[]
+function silence(){
+ if(!ctx)return
+ const t=ctx.currentTime
+ for(const g of voices){g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.009)}
+ voices=[]
+}
+function tone(midi,t,len,ref=false){
+ const gain=ctx.createGain(),f=hz(midi)
+ voices.push(gain)
+ gain.connect(ctx.destination)
+ gain.gain.setValueAtTime(0,t)
+ gain.gain.linearRampToValueAtTime(ref?.19:.076,t+.007)
+ gain.gain.exponentialRampToValueAtTime(.0001,t+len)
+ ;[1,.43,.18,.09,.04].forEach((a,i)=>{
+  const osc=ctx.createOscillator(),level=ctx.createGain()
+  osc.frequency.value=f*(i+1)
+  level.gain.value=a
+  osc.connect(level).connect(gain)
+  osc.start(t);osc.stop(t+len)
+ })
+}
+function ready(){ctx??=new AudioContext();if(ctx.state==='suspended')ctx.resume()}
+function strum(name){
+ silence()
+ const t=ctx.currentTime+.006
+ ;[...shapes[name][0]].forEach((f,i)=>{if(f!=='x')tone(notes[i]+Number(f),t+i*.022,3.8)})
+}
+function diagram([frets,fingers]){
+ let s='<svg viewBox="0 0 124 110" aria-hidden="true">'
+ for(let i=0;i<5;i++)s+='<path stroke="#81908b" stroke-width="'+(i?1:3)+'" d="M17 '+(22+20*i)+'h90"/>'
+ for(let i=0;i<6;i++){
+  const x=17+i*18,y=12+Number(frets[i])*20
+  s+='<path stroke="#75847f" stroke-width="'+(1.7-i*.17)+'" d="M'+x+' 22v80"/>'
+  if(frets[i]==='x'||frets[i]==='0')s+='<text x="'+x+'" y="15" font-size="15" text-anchor="middle" fill="currentColor">'+(frets[i]==='x'?'×':'○')+'</text>'
+  else s+='<circle cx="'+x+'" cy="'+y+'" r="8" fill="currentColor"/><text x="'+x+'" y="'+(y+4)+'" fill="white" text-anchor="middle" font-size="11">'+fingers[i]+'</text>'
+ }
+ return s+'</svg>'
+}
+for(const [name,shape] of Object.entries(shapes)){
+ let b=document.createElement('button')
+ b.className='shape';b.id='shape'+name;b.title='Послухати '+name+' · '+shape[0];b.innerHTML=name+diagram(shape)
+ b.onclick=()=>{pause();ready();strum(name)}
+ $('shapes').append(b)
+}
+;['E♭','A♭','D♭','G♭','B♭','E♭'].forEach((name,i)=>{
+ const b=document.createElement('button')
+ b.className='control'
+ b.innerHTML='<small>'+ (6-i)+' · '+'EADGBE'[i]+' ↓</small>'+name+'<small>'+hz(notes[i]).toFixed(1)+' Гц</small>'
+ b.onclick=()=>{
+  ready();silence();tone(notes[i],ctx.currentTime,5,true)
+  document.querySelectorAll('#strings button').forEach(el=>el.classList.toggle('on',b===el))
+ }
+ $('strings').append(b)
+})
+$('tune').onclick=$('tuneCard').onclick=()=>{pause();$('tuning').showModal()}
+$('tuning').onclose=()=>{silence();document.querySelectorAll('#strings button').forEach(el=>el.classList.remove('on'))}
+document.querySelectorAll('dialog .icon').forEach(b=>b.onclick=()=>b.closest('dialog').close())
+const vocal='Whoooooooooo Whooooooo |Whoooo'
+const parts=[
+ ['Вступ',[[1,'',true],[5,'']]],
+ ['Куплет 1',[
+ [1,'We, we chase misprinted |lies'],[1,'We, we face the path of |time'],
+ [1,'And yet I fight, and yet I fight this battle all |alone'],
+ [1,'No one to cry to, no place to call |home'],[1,vocal],[1,vocal]]],
+ ['Куплет 2',[
+ [1,'My gift of self is |raped'],[1,'My privacy is |raked'],
+ [1,'And yet I find, and yet I find repeating in my |head'],
+ [1,"If I can’t be my own, I’d feel better |dead"],[1,vocal],[1,vocal]]],
+ ['Соло',[[4,'']]],['Завершення',[[2,''],[1,'Поступове затихання',false,true]]]
+]
+const events=[],rows=[],sections=[]
+let beats=0
+function element(tag,parent,cls='',str=''){
+ const e=document.createElement(tag);e.className=cls;e.textContent=str;parent.append(e);return e
+}
+parts.forEach(([title,lines],s)=>{
+ const sec=element('section',$('song'),'section')
+ element('h3',sec,'',title).dataset.n=String(s+1).padStart(2,'0')
+ const list=element('div',sec,'rows'),jump=element('button',$('jump'),'',title)
+ const section={title,jump,start:events.length};sections.push(section)
+ jump.onclick=()=>go(section.start,true)
+ lines.forEach(([count,lyric,short,last])=>{
+  const div=element('div',list,'row'),ch=element('div',div,'chords')
+  const chords=short?['Em7','G','D']:last?['Cadd9']:['Cadd9','Em7','G','D']
+  const nodes=chords.map(n=>element('button',ch,'chord',n))
+  const rep=count>1?element('span',div,'repeat','×'+count):null
+  const words=lyric?element('div',div,'words'):null
+  const fragments=words?lyric.split('|').map(str=>element('span',words,'',str)):[]
+  const first=events.length
+  for(let n=1;n<=count;n++){
+   const row={section,div,n,count,rep,start:events.length,index:rows.length}
+   rows.push(row)
+   chords.forEach((name,i)=>{
+    events.push({row,name,beat:beats,btn:nodes[i],fragment:fragments[i]})
+    beats+=({Cadd9:8,Em7:4,G:2,D:2})[name]
+   })
+   row.end=events.length
+  }
+  div.onclick=e=>{
+   const offset=Math.max(0,nodes.indexOf(e.target))
+   const r=events[current].row
+   go((r.div===div?r.start:first)+offset)
+   if(!playing&&!local&&!muted){ready();strum(chords[offset])}
+  }
+ })
+ section.end=events.length
+})
+const audio=$('audio'),N=events.length
+let local=false,muted=false,playing=false,follow=true,current=0,pos=0,base=0,duration=0,times=[],bpm=70,markers=[],key='',url='',frame=0,last=-1,loopStart=0,loopEnd=N
+const clock=()=>performance.now()/1000
+function timing(){
+ duration=local?audio.duration:beats*60/bpm
+ const k=markers.length,beat=k?events[k-1].beat:0,t=k?markers[k-1]:0
+ times=events.map((e,i)=>local?(i<k?markers[i]:t+(duration-t)*(e.beat-beat)/(beats-beat)):e.beat*60/bpm)
+ times.push(duration)
+}
+function at(t){let i=0;while(i<N-1&&times[i+1]<=t)i++;return i}
+function format(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
+function adjustTop(){document.documentElement.style.setProperty('--top',($('bar').offsetHeight+20)+'px')}
+new ResizeObserver(adjustTop).observe($('bar'))
+function showRow(force=false){
+ const el=events[current].row.div,rect=el.getBoundingClientRect()
+ const top=$('bar').offsetHeight+20
+ if(force||rect.top<top||rect.bottom>innerHeight-35){
+  const y=scrollY+rect.top-top-Math.min(95,Math.max(0,(innerHeight-top-rect.height)*.3))
+  scrollTo({top:Math.max(0,y),behavior:force?'instant':'smooth'})
+ }
+}
+let pulse=-1,clicks=false
+$('clicker').onclick=()=>{
+ clicks=!clicks
+ $('clicker').classList.toggle('on',clicks)
+ $('clicker').setAttribute('aria-pressed',clicks)
+}
+function beatDisplay(e){
+ const b=Math.floor(pos*bpm/60+1e-6)
+ if(b!==pulse&&clicks&&!muted){
+  let o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime
+  o.frequency.value=b%4===0?1350:880
+  g.gain.setValueAtTime(.085,t);g.gain.exponentialRampToValueAtTime(.0001,t+.055)
+  o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.06)
+ }
+ pulse=b
+ const count=(events[current+1]?.beat??beats)-e.beat
+ $('status').textContent='Доля '+Math.min(count,b-e.beat+1)+'/'+count+(current+1<N?' · далі '+events[current+1].name:'')
+}
+function draw(force=false){
+ const i=at(pos),e=events[i],r=e.row,pre=pos<times[0]
+ if(force||last!==i||(last===0&&e.btn.classList.contains('active')===pre)){
+  const old=events[current]
+  old.btn.classList.remove('active');old.row.div.classList.remove('active')
+  old.fragment?.classList.remove('active');old.row.section.jump.classList.remove('active')
+  $('shape'+old.name).classList.remove('active')
+  if(old.row.rep)old.row.rep.textContent='×'+old.row.count
+  current=i
+  r.div.classList.add('active');r.section.jump.classList.add('active')
+  if(!pre){e.btn.classList.add('active');e.fragment?.classList.add('active');$('shape'+e.name).classList.add('active')}
+  if(r.rep)r.rep.textContent=r.n+'/'+r.count
+  $('position').textContent=pre?'До вступу':r.section.title+' · '+e.name
+  $('status').textContent=playing?(i+1<N?'Далі '+events[i+1].name:'Затихання'):'Пробіл · '+(pos&&pos<duration?'продовжити':'грати')
+  if(playing&&!local&&!muted&&last!==i)strum(e.name)
+  if(playing&&follow&&old.row.div!==r.div)showRow()
+  last=i
+ }
+ if(playing&&!local)beatDisplay(e)
+ $('elapsed').textContent=format(pos);$('total').textContent=format(duration)
+ $('seek').value=pos/duration*10000
+ $('seek').style.setProperty('--pct',pos/duration*100+'%')
+}
+function loopBounds(){
+ const r=events[current].row,v=$('loop').value
+ const scope=v==='row'?r:v==='section'?r.section:null
+ loopStart=scope?.start??0;loopEnd=scope?.end??N
+ $('loopBox').classList.toggle('on',v!=='none')
+}
+function setTime(t,relock=true){
+ pos=Math.max(0,Math.min(t,duration));base=clock()-pos
+ if(local)audio.currentTime=pos
+ last=-1;pulse=-1;draw(true);if(relock)loopBounds()
+}
+function go(i,scroll=false){
+ setTime(times[i])
+ if(scroll||(follow&&playing))showRow(true)
+}
+function pause(){
+ if(playing)pos=Math.min(duration,local?audio.currentTime:clock()-base)
+ playing=false;cancelAnimationFrame(frame);audio.pause();silence()
+ $('play').innerHTML=icon('play',24);draw(true)
+}
+function tick(){
+ if(!playing)return
+ pos=local?audio.currentTime:clock()-base
+ if($('loop').value!=='none'&&(pos>=times[loopEnd]||audio.ended&&local)){
+  setTime($('loop').value==='all'?0:times[loopStart],false)
+  if(local&&audio.paused)audio.play().catch(fail)
+ }else if(pos>=duration||(local&&audio.ended)){pause();return}
+ draw();frame=requestAnimationFrame(tick)
+}
+function toggle(){
+ if(playing){pause();return}
+ if(pos>=duration-.001)setTime(0)
+ ready();silence()
+ playing=true;base=clock()-pos;last=-1;pulse=-1
+ $('play').innerHTML=icon('pause',24)
+ if(local)audio.play().catch(fail)
+ if(follow)showRow()
+ tick()
+}
+$('play').onclick=toggle
+$('prev').onclick=()=>go(rows[Math.max(0,events[current].row.index-1)].start,true)
+$('next').onclick=()=>go(rows[Math.min(rows.length-1,events[current].row.index+1)].start,true)
+$('loop').onchange=loopBounds
+$('seek').oninput=()=>setTime(duration*$('seek').value/10000)
+$('seek').onchange=()=>{if(follow)showRow()}
+$('follow').onclick=()=>{follow=!follow;$('follow').classList.toggle('on',follow);$('follow').setAttribute('aria-pressed',follow);if(follow)showRow()}
+$('bpm').onchange=()=>{
+ const fraction=pos/duration
+ bpm=Math.max(35,Math.min(180,Math.round(Number($('bpm').value)||70)))
+ $('bpm').value=bpm;timing();setTime(fraction*duration)
+}
+function sound(){
+ $('sound').innerHTML=icon(muted?'mute':'volume')
+ $('sound').setAttribute('aria-pressed',!muted)
+ $('sound').title=muted?'Увімкнути звук':'Вимкнути звук'
+ audio.muted=muted
+}
+$('sound').onclick=()=>{muted=!muted;sound();if(muted)silence();else if(playing&&!local)strum(events[current].name)}
+$('source').onclick=()=>{pause();$('files').showModal()}
+$('choose').onclick=()=>$('upload').click()
+function marksUI(){
+ const k=markers.length
+ $('mark').textContent=k<N?'M · Позначити '+events[k].name+' ('+(k+1)+'/'+N+')':'Усі акорди позначено'
+ $('mark').disabled=k===N;$('undo').disabled=!k
+ $('marks').textContent=k?'Остання мітка '+format(markers[k-1]):'Приблизна розмітка'
+}
+function mode(useFile){
+ local=useFile
+ $('clicker').hidden=$('tempo').hidden=local;$('rateBox').hidden=$('sync').hidden=!local
+ $('sourceLabel').textContent=local?'Запис':'Моє аудіо'
+ $('source').classList.toggle('on',local)
+ $('loop').value='none'
+ audio.playbackRate=parseFloat($('rate').value)
+ markers=[]
+ if(local){
+  try{const saved=JSON.parse(localStorage.getItem(key));if(Array.isArray(saved)&&saved.length<=N&&saved.every((t,i)=>Number.isFinite(t)&&t>=0&&t<audio.duration&&(!i||t>saved[i-1])))markers=saved}catch{}
+ }
+ timing();marksUI();setTime(0);$('files').close()
+}
+function fail(err){
+ if(err?.name==='AbortError')return
+ pause();mode(false);$('fileName').textContent='Не вдалося відкрити цей файл. Спробуй MP3 або WAV.'
+ $('files').showModal()
+}
+$('upload').onchange=()=>{
+ const f=$('upload').files[0];if(!f)return
+ $('upload').value=''
+ if(url)URL.revokeObjectURL(url)
+ url=URL.createObjectURL(f);key='nutshell-v1-'+f.name+'-'+f.size
+ $('fileName').textContent=f.name
+ audio.onloadedmetadata=()=>{if(Number.isFinite(audio.duration)&&audio.duration>0)mode(true);else fail()}
+ audio.onerror=fail
+ audio.src=url
+}
+$('practice').onclick=()=>{mode(false);$('fileName').textContent=''}
+$('rate').onchange=()=>audio.playbackRate=parseFloat($('rate').value)
+function save(){
+ timing();marksUI();draw(true);loopBounds()
+ try{localStorage.setItem(key,JSON.stringify(markers))}catch{$('marks').textContent='Мітки діють лише до закриття'}
+}
+$('mark').onclick=()=>{
+ if(!local||markers.length>=N)return
+ pos=audio.currentTime
+ if(pos>=duration||markers.length&&pos<=markers[markers.length-1]+.05){$('marks').textContent='Перейди далі за останню мітку';return}
+ markers.push(pos);save()
+}
+$('undo').onclick=()=>{markers.pop();save()}
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]'))return
+ if(e.code==='Space'){e.preventDefault();if(!e.repeat){if(e.target===$('bpm'))e.target.blur();toggle()}return}
+ if(e.code==='KeyM'&&local&&!e.repeat){e.preventDefault();$('mark').click();return}
+ if(e.target.matches('input,select'))return
+ if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();$(e.code==='ArrowLeft'?'prev':'next').click()}
+})
+document.querySelectorAll('button[title]').forEach(b=>b.setAttribute('aria-label',b.title))
+sound();timing();draw(true)
+</script>
+</html>
