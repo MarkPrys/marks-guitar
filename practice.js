@@ -33,7 +33,7 @@ const practice=(()=>{
  function volumes(){
   if(!bus)return
   bus.gain.setTargetAtTime(control('guitarLevel').value/100,ctx.currentTime,.015)
-  voice.gain.setTargetAtTime(control('guideLevel').value/100,ctx.currentTime,.015)
+  voice.gain.setTargetAtTime((control('guideLevel')?.value??0)/100,ctx.currentTime,.015)
  }
  // Damped modes of a picked string. The contact point suppresses different
  // harmonics per string, and the higher partials disappear first.
@@ -88,9 +88,11 @@ const practice=(()=>{
   group.clear()
  }
  function chord(name,soft=false,offset=0){
+  playFrets(Array.from(shapes[name][0]),soft,offset)
+ }
+ function playFrets(frets,soft=false,offset=0){
   init()
   if(!soft)release(guitar)
-  const frets=Array.from(shapes[name][0])
   const order=soft?[5,4,3,2]:[0,1,2,3,4,5]
   const picked=order.filter(i=>frets[i]!=='x')
   const buffers=picked.map(i=>pluck(notes[i]+Number(frets[i]),i))
@@ -176,6 +178,10 @@ const practice=(()=>{
   const data={}
   for(const id of options)data[id]=id==='brush'?control(id).checked:control(id).value
   try{localStorage.setItem(setting,JSON.stringify(data))}catch{}
+ }
+ if(!control('guideMode')){
+  control('guitarLevel').oninput=volumes
+  return {playFrets,stop}
  }
  let saved={}
  try{saved=JSON.parse(localStorage.getItem(setting))||{}}catch{}

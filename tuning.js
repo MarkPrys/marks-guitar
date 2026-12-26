@@ -97,6 +97,9 @@ function setupTuning(defaultMode, beforeOpen=()=>{}){
   get('guide').textContent=standard?
    'Якщо гітара в E♭, підтягни кожну струну на пів тону. У стандартному строї ті самі форми акордів звучать на пів тону вище за запис Nutshell.':
    'Для гри під запис Nutshell послаб кожну струну на пів тону від стандартного строю. Каподастр не потрібен.'
+  if(!card)get('guide').textContent=standard?
+   'Стандартний стрій від найтовстішої до найтоншої струни. Якщо гітара в E♭, підтягни кожну струну на пів тону.':
+   'Послаб кожну струну на пів тону від стандартного строю.'
   if(card){
    get('tuneLabel').textContent=standard?'E Standard':'E♭ Standard'
    card.querySelector('strong').textContent=standard?'Стандартний стрій':'Стрій на пів тону нижче'
