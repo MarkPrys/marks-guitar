@@ -1,8 +1,8 @@
 // The practice instruments use the current tuning. No audio files are fetched.
 const practice=(()=>{
  const samples=new Map()
- const guitar=new Set(),guide=new Set()
- let bus,body,voice,spoken,stroke=-1
+ const guitar=new Set()
+ let bus,body,stroke=-1,piano
  const sampleRate=24000
  const control=id=>document.getElementById(id)
  const setting='nutshell.mix.v1'
@@ -10,7 +10,6 @@ const practice=(()=>{
  function init(){
   if(bus)return
   bus=ctx.createGain()
-  voice=ctx.createGain()
   body=ctx.createGain()
   // Parallel soundboard resonances, followed by short stereo reflections.
   body.connect(bus)
@@ -27,13 +26,12 @@ const practice=(()=>{
   const master=ctx.createDynamicsCompressor()
   master.threshold.value=-12;master.knee.value=9;master.ratio.value=4
   master.attack.value=.003;master.release.value=.16
-  bus.connect(master);voice.connect(master);master.connect(ctx.destination)
+  bus.connect(master);master.connect(ctx.destination)
   volumes()
  }
  function volumes(){
   if(!bus)return
   bus.gain.setTargetAtTime(control('guitarLevel').value/100,ctx.currentTime,.015)
-  voice.gain.setTargetAtTime((control('guideLevel')?.value??0)/100,ctx.currentTime,.015)
  }
  // Damped modes of a picked string. The contact point suppresses different
  // harmonics per string, and the higher partials disappear first.
@@ -103,63 +101,21 @@ const practice=(()=>{
    delay+=(soft?.009:.015)*(.84+Math.random()*.32)
   })
  }
- // A single, unchanging chord tone marks an entrance. Vowel colour comes
- // from the formants, independently of the song's vocal melody.
- function vowel(round){
-  const midi=notes[4]+3
-  const key='guide'+midi+round
-  if(samples.has(key))return samples.get(key)
-  const len=sampleRate*1.65,buf=ctx.createBuffer(1,len,sampleRate),data=buf.getChannelData(0)
-  const f=hz(midi),formants=round?[[345,95,1],[780,120,.5],[2250,200,.11]]:[[740,145,1],[1160,155,.66],[2500,220,.2]]
-  const wave=new Float32Array(2048)
-  for(let n=1;n<=15;n++){
-   let weight=.11
-   for(const [freq,width,level] of formants)weight+=level*Math.exp(-.5*((f*n-freq)/width)**2)
-   for(let i=0;i<wave.length;i++)wave[i]+=Math.sin(2*Math.PI*i*n/wave.length)*weight/n
-  }
-  let phase=0,peak=0
-  for(let i=0;i<len;i++){
-   const t=i/sampleRate
-   phase+=f*(1+.004*Math.sin(2*Math.PI*5.1*t)*Math.min(t*2,1))/sampleRate
-   const env=Math.min(1,t/.085)*Math.min(1,(1.65-t)/.52)*Math.exp(-t*.24)
-   data[i]=wave[Math.floor(phase*wave.length)%wave.length]*env
-   peak=Math.max(peak,Math.abs(data[i]))
-  }
-  for(let i=0;i<len;i++)data[i]*=.24/peak
-  samples.set(key,buf)
-  return buf
- }
- function stopGuide(){
-  release(guide)
-  if(spoken){spoken=null;window.speechSynthesis.cancel()}
- }
  function stop(){
-  stopGuide();release(guitar);stroke=-1
+  piano?.stop()
+  release(guitar)
+  stroke=-1
  }
- function cue(e,offset){
-  stopGuide()
-  const mode=control('guideMode').value
-  if(!e.fragment||e.row.section===sections[4]||mode==='off'||Number(control('guideLevel').value)===0)return
-  const text=e.fragment.textContent.trim(),round=text.startsWith('Whoo')
-  if(mode==='words'&&!round){
-   if(offset>.22)return
-   const u=new SpeechSynthesisUtterance(text)
-   u.lang='en-US'
-   const english=speechSynthesis.getVoices().find(v=>v.localService&&/^en[-_]/i.test(v.lang))
-   if(english)u.voice=english
-   u.rate=Math.max(.78,Math.min(1.65,bpm/86))
-   u.volume=control('guideLevel').value/100
-   u.onend=()=>{if(spoken===u)spoken=null}
-   u.onerror=()=>{
-    if(spoken!==u)return
-    spoken=null
-    control('guideMode').value='vowel'
-    control('voiceHint').textContent='Озвучення слів недоступне. Увімкнено вокаліз.'
-    if(playing&&!muted&&!local&&events[current]===e)play(vowel(false),guide,voice,1,0,0)
-   }
-   spoken=u
-   speechSynthesis.speak(u)
-  }else play(vowel(round),guide,voice,1,0,0,offset)
+ function playLead(){
+  if(control('guideMode').value==='off')return
+  // The practice grid has twelve beats per sung line. Transform every
+  // onset and release together so changing BPM never changes pitch.
+  if(!piano){
+   const firstBeat=events[sections[1].start].beat
+   const score=pianoScore((line,t)=>firstBeat+12*line+leadBeat(line,t))
+   piano=createPiano(score)
+  }
+  piano.update(pos*bpm/60,bpm/60,notes[0]-39,Number(control('guideLevel').value)/100)
  }
  function start(e,offset){
   init()
@@ -167,15 +123,15 @@ const practice=(()=>{
   const soft=stroke>0&&control('brush').checked&&current!==N-1
   chord(e.name,false,offset)
   if(soft)chord(e.name,true,Math.max(0,offset-stroke*120/bpm))
-  cue(e,offset)
  }
  function beat(e,b){
+  playLead()
   const n=Math.floor((b-e.beat)/2)
   if(n>stroke&&n>0&&control('brush').checked&&current!==N-1)chord(e.name,true)
   stroke=n
  }
  function save(){
-  const data={}
+  const data={pianoVersion:1}
   for(const id of options)data[id]=id==='brush'?control(id).checked:control(id).value
   try{localStorage.setItem(setting,JSON.stringify(data))}catch{}
  }
@@ -185,19 +141,26 @@ const practice=(()=>{
  }
  let saved={}
  try{saved=JSON.parse(localStorage.getItem(setting))||{}}catch{}
+ // Carry over guitar settings, but retire old speech presets and loud levels.
+ if(!['piano','off'].includes(saved.guideMode)||!saved.pianoVersion){
+  if(saved.guideMode!=='off')saved.guideMode='piano'
+  delete saved.guideLevel
+ }
+ function guideUI(){
+  const off=control('guideMode').value==='off'
+  control('guideLevel').disabled=off
+  control('voiceHint').textContent=off?'Партію фортепіано вимкнено.':'Фортепіано веде мелодію голосу в обох куплетах. Щоб почути її окремо, зменш гучність гітари до нуля.'
+  if(off)piano?.stop()
+ }
  for(const id of options){
   const el=control(id)
   if(id==='brush')el.checked=saved[id]!==false
   else if(saved[id]!==undefined)el.value=saved[id]
   el.oninput=()=>{
    volumes();save()
-   if(id==='guideMode'||id==='guideLevel'&&spoken)stopGuide()
-   if(id==='guideMode')control('voiceHint').textContent=el.value==='off'?'Голос вимкнено. Стеж за відліком перед рядком.':el.value==='words'?'Англійський голос читає текст. На протяжних звуках лунає вокаліз.':'Вокаліз на одній ноті позначає місця входу.'
+   if(id==='guideMode')guideUI()
   }
  }
- if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){
-  control('guideMode').querySelector('[value=words]').disabled=true
-  if(control('guideMode').value==='words')control('guideMode').value='vowel'
- }
+ guideUI()
  return {chord,stop,start,beat}
 })()

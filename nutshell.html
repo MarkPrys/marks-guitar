@@ -3,6 +3,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nutshell · Holenkivske Lake Sessions</title>
+<script>
+// Only local copies with the private session installed open the recorded lesson.
+if(location.protocol==='file:'&&!new URLSearchParams(location.search).has('practice')){
+ const localLesson=document.createElement('script')
+ localLesson.src='local/nutshell/open.js'
+ document.head.append(localLesson)
+}
+</script>
 <link rel="stylesheet" href="tuning.css">
 <style>
 *{box-sizing:border-box}
@@ -170,7 +178,7 @@ header{height:222px}#art{width:125%;left:-22%}nav{height:60px}
 </div>
 <div id="now"><b id="position"></b><small id="status"></small></div>
 <button id="clicker" class="control" data-icon="tempo" aria-pressed="false" title="Метроном"></button>
-<label id="tempo" class="control flex" title="Темп навчальної вправи"><input id="bpm" type="number" min="35" max="180" value="70" aria-label="Ударів на хвилину">BPM</label>
+<label id="tempo" class="control flex" title="Темп навчальної вправи"><input id="bpm" type="number" min="35" max="180" value="67" aria-label="Ударів на хвилину">BPM</label>
 <label id="rateBox" class="control flex" hidden><select id="rate" aria-label="Швидкість аудіо"><option>0.5×</option><option>0.65×</option><option>0.75×</option><option>0.85×</option><option selected>1×</option></select></label>
 <button class="control" id="sound" title="Звук акордів"></button>
 <label class="control flex" id="loopBox"><span data-icon="loop"></span><select id="loop" aria-label="Повтор"><option value="none">Без повтору</option><option value="row">Рядок</option><option value="section">Розділ</option><option value="all">Уся пісня</option></select></label>
@@ -181,18 +189,18 @@ header{height:222px}#art{width:125%;left:-22%}nav{height:60px}
 <div id="mix">
 <label>Гітара <input id="guitarLevel" type="range" min="0" max="100" value="82" aria-label="Гучність гітари"></label>
 <label><input id="brush" type="checkbox" checked>М’який бій</label>
-<div class="flex"><label>Голос <select id="guideMode" aria-label="Голосова підказка"><option value="vowel">Вокаліз</option><option value="words">Слова</option><option value="off">Вимк.</option></select></label>
-<input id="guideLevel" type="range" min="0" max="100" value="63" aria-label="Гучність голосу"></div>
+<div class="flex"><label>Мелодія <select id="guideMode" aria-label="Мелодія вокалу"><option value="piano">Фортепіано</option><option value="off">Вимк.</option></select></label>
+<input id="guideLevel" type="range" min="0" max="100" value="38" aria-label="Гучність фортепіано"></div>
 <button id="verse" title="Почати за чотири долі до куплету">До вокалу →</button>
 </div>
 </div>
 <main>
 <article class="card panel">
 <div class="flex between"><h2>Акорди й текст</h2><button class="on" id="follow"><span data-icon="follow"></span>Автопрокрутка</button></div>
-<small id="voiceHint">Вокаліз на одній ноті позначає місця входу.</small>
+<small id="voiceHint">Фортепіано веде мелодію голосу.</small>
 <div id="jump"></div>
 <div id="song"></div>
-<p class="small">Клавіші ← і → перемикають рядки. Кнопка з метрономом біля BPM вмикає відлік. Натисни на схему акорду, щоб послухати його окремо.</p><br><p class="small">Навчальний ритм умовний. На Cadd9 відведено 8 ударів, на Em7 — 4, на G і D — по 2. У соло показано акомпанемент.</p>
+<p class="small">Клавіші ← і → перемикають рядки. Кнопка з метрономом біля BPM вмикає відлік. Натисни на схему акорду, щоб послухати його окремо.</p><br><p class="small">У куплетах один рядок триває 12 долей. На Cadd9 затримайся довше, а G і D зіграй коротко. У соло показано акомпанемент.</p>
 <a href="index.html" style="color:var(--rust);margin-top:20px;text-decoration:none">← Усі пісні</a>
 </article>
 <aside>
@@ -219,7 +227,8 @@ header{height:222px}#art{width:125%;left:-22%}nav{height:60px}
 <audio id="audio" preload="metadata"></audio>
 <script src="landscape.js"></script>
 <script src="tuning.js"></script>
-<script src="practice.js"></script>
+<script src="nutshell-piano.js?v=1"></script>
+<script src="practice.js?v=2"></script>
 <script>
 const $=id=>document.getElementById(id)
 const paths={
@@ -288,7 +297,7 @@ parts.forEach(([title,lines],s)=>{
  const list=element('div',sec,'rows'),jump=element('button',$('jump'),'',title)
  const section={title,jump,start:events.length};sections.push(section)
  jump.onclick=()=>go(section.start,true)
- lines.forEach(([count,lyric,short,last])=>{
+ lines.forEach(([count,lyric,short,last],lineIndex)=>{
   const div=element('div',list,'row'),ch=element('div',div,'chords')
   const chords=short?['Em7','G','D']:last?['Cadd9']:['Cadd9','Em7','G','D']
   const nodes=chords.map(n=>element('button',ch,'chord',n))
@@ -299,10 +308,15 @@ parts.forEach(([title,lines],s)=>{
   for(let n=1;n<=count;n++){
    const row={section,div,n,count,rep,start:events.length,index:rows.length}
    rows.push(row)
+   const lineStart=beats
+   const vocalIndex=(s-1)*6+lineIndex
+   const lead=s===1||s===2?nutshellLead[vocalIndex][0]:null
    chords.forEach((name,i)=>{
-    events.push({row,name,beat:beats,btn:nodes[i],fragment:fragments[i]})
-    beats+=({Cadd9:8,Em7:4,G:2,D:2})[name]
+    const beat=lead?lineStart+leadBeat(vocalIndex,lead[i]):beats
+    events.push({row,name,beat,btn:nodes[i],fragment:fragments[i]})
+    if(!lead)beats+=(short||last?{Em7:4,G:2,D:2,Cadd9:8}:{Cadd9:7.5,Em7:3.25,G:.5,D:.75})[name]
    })
+   if(lead)beats=lineStart+12
    row.end=events.length
   }
   div.onclick=e=>{
@@ -315,7 +329,7 @@ parts.forEach(([title,lines],s)=>{
  section.end=events.length
 })
 const audio=$('audio'),N=events.length
-let local=false,muted=false,playing=false,follow=true,current=0,pos=0,base=0,duration=0,times=[],bpm=70,markers=[],key='',url='',frame=0,last=-1,loopStart=0,loopEnd=N
+let local=false,muted=false,playing=false,follow=true,current=0,pos=0,base=0,duration=0,times=[],bpm=67,markers=[],key='',url='',frame=0,last=-1,loopStart=0,loopEnd=N
 const clock=()=>performance.now()/1000
 function timing(){
  duration=local?audio.duration:beats*60/bpm
@@ -342,22 +356,22 @@ $('clicker').onclick=()=>{
  $('clicker').setAttribute('aria-pressed',clicks)
 }
 function beatDisplay(e){
- const b=Math.floor(pos*bpm/60+1e-6)
+ const precise=pos*bpm/60+1e-6,b=Math.floor(precise)
  if(b!==pulse&&clicks&&!muted){
   let o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime
   o.frequency.value=b%4===0?1350:880
   g.gain.setValueAtTime(.085,t);g.gain.exponentialRampToValueAtTime(.0001,t+.055)
   o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.06)
  }
- if(!muted)practice.beat(e,b)
+ if(!muted)practice.beat(e,precise)
  pulse=b
- const count=(events[current+1]?.beat??beats)-e.beat
+ const count=Math.ceil((events[current+1]?.beat??beats)-e.beat)
  const nextRow=rows[e.row.index+1]
  const remaining=nextRow?events[nextRow.start].beat-b:Infinity
  const countIn=nextRow&&events[nextRow.start].fragment&&nextRow.section!==sections[4]&&remaining<=4
- const entrance=e.fragment&&e.row.section!==sections[4]&&b===e.beat
+ const entrance=e.fragment&&e.row.section!==sections[4]&&precise-e.beat<1
  $('status').classList.toggle('enter',!!(countIn||entrance))
- $('status').textContent=countIn?'До співу · '+remaining:entrance?'Співай · '+e.fragment.textContent.trim().split(' ')[0].replace(/^Whoo+$/,'Whoo'):'Доля '+Math.min(count,b-e.beat+1)+'/'+count+(current+1<N?' · далі '+events[current+1].name:'')
+ $('status').textContent=countIn&&!entrance?'До співу · '+remaining:entrance?'Співай · '+e.fragment.textContent.trim().split(' ')[0].replace(/^Whoo+$/,'Whoo'):'Доля '+Math.min(count,Math.floor(precise-e.beat)+1)+'/'+count+(current+1<N?' · далі '+events[current+1].name:'')
 }
 function draw(force=false){
  const i=at(pos),e=events[i],r=e.row,pre=pos<times[0]
@@ -425,8 +439,9 @@ function toggle(){
 $('play').onclick=toggle
 $('verse').onclick=()=>{
  const next=sections.slice(1,3).find(s=>s.start>current)||sections[1]
- const target=next.start-2
- go(target,true)
+ const repeating=['row','section'].includes($('loop').value)
+ setTime(times[next.start]-(repeating?0:4*60/bpm))
+ showRow(true)
  if(!playing)toggle()
 }
 $('prev').onclick=()=>go(rows[Math.max(0,events[current].row.index-1)].start,true)
@@ -437,7 +452,7 @@ $('seek').onchange=()=>{if(follow)showRow()}
 $('follow').onclick=()=>{follow=!follow;$('follow').classList.toggle('on',follow);$('follow').setAttribute('aria-pressed',follow);if(follow)showRow()}
 $('bpm').onchange=()=>{
  const fraction=pos/duration
- bpm=Math.max(35,Math.min(180,Math.round(Number($('bpm').value)||70)))
+ bpm=Math.max(35,Math.min(180,Math.round(Number($('bpm').value)||67)))
  $('bpm').value=bpm;timing();setTime(fraction*duration)
 }
 function sound(){
@@ -505,7 +520,6 @@ document.addEventListener('keydown',e=>{
  if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();$(e.code==='ArrowLeft'?'prev':'next').click()}
 })
 document.querySelectorAll('button[title]').forEach(b=>b.setAttribute('aria-label',b.title))
-if($('guideMode').value!=='vowel')$('guideMode').oninput()
 window.addEventListener('pagehide',pause)
 sound();timing();draw(true)
 </script>
