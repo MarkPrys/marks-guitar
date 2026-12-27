@@ -8,41 +8,59 @@ function part(name){
  section={name,start:rows.length}
  sections.push(section)
 }
-function line(n,type,cues=[]){
- const row={n,type,cues,section,index:rows.length,t:n===-2?0:atBar(n)}
+// The ^ sign pins a bar to its syllable. Separate pickups, rests and held
+// vowels let the chord grid stay independent of the sung word onsets.
+function line(n,type,lyrics=[]){
+ const row={n,type,cues:[],section,index:rows.length,t:n===-2?0:atBar(n)}
  rows.push(row)
- for(const [t,end,text] of cues)phrases.push({t,end,text,row})
+ let j=0
+ for(const [t,word,finish] of lyrics){
+  const cue={t,word,row,end:finish}
+  if(word.includes('^'))cue.chord=j++
+  row.cues.push(cue)
+  if(t!==null)phrases.push(cue)
+ }
+ if(lyrics.length&&j!==4)throw Error('Missing chord at bar '+n)
 }
+const rest=()=>[null,'^···']
+const hold=()=>[null,'^—']
 part('Вступ')
 line(-2,'count')
 part('Куплет 1')
-line(0,'verse',[[4.05,5.67,'Під весіннім дощем'],[5.67,7.44,'блиск твого волосся'],[7.44,9.18,'зупиняє час']])
-line(4,'verse',[[11,12.48,'На тобі було'],[12.78,14.9,'сьогодні так мало'],[15.34,16.3,'прикрас']])
-line(8,'verse',[[17.98,20.05,'Твої холодні руки'],[20.87,22.26,'пришвидшують'],[22.26,24.5,'мого серця звуки']])
-line(12,'verse',[[25.07,27.54,'Ну чому ж ти біля дверей,'],[27.54,30.79,'коли ніхто не стукав?']])
+line(0,'verse',[rest(),[4.05,'Під'],[4.39,'весіннім'],[4.95,'до^щем'],[5.72,'блиск'],[6.04,'твого'],[6.48,'воло^сся'],[7.43,'зупиняє'],[8.51,'час.',9.18],hold()])
+line(4,'verse',[rest(),[11,'На'],[11.28,'тобі'],[11.97,'було',12.46],hold(),[12.78,'сьогодні'],[13.73,'так'],[14.14,'^мало',14.91],[15.34,'прикрас.',16.29],hold()])
+line(8,'verse',[[17.98,'^Твої'],[18.4,'холодні'],[19.15,'ру^ки',20.04],[20.87,'приш^видшують'],[22.22,'мого'],[22.82,'сер^ця'],[23.75,'звуки.',24.51]])
+line(12,'verse',[[25.07,'^Ну'],[25.31,'чому'],[25.94,'ж'],[26.07,'ти'],[26.38,'бі^ля'],[26.99,'дверей,'],[27.98,'коли'],[28.5,'^ніхто'],[29.35,'не'],[29.75,'сту^кав?',30.8]])
+// All four sung refrains have the same rhythm, with small variations.
 function chorus(n,t){
- line(n,'chorus',[[t[0],t[1],'Останній раз'],[t[1],t[2],'я обійму тебе'],[t[2],t[3],'поглядом.'],[t[4],atBar(n+4),'Вогонь,']])
- line(n+4,'chorus',[[atBar(n+4),t[5],'що лишила ти мені,'],[t[6],t[7],'він так опалює мене'],[t[8],t[9],'зсередини.']])
+ const a=atBar(n),b=atBar(n+4)
+ line(n,'chorus',[rest(),[t[0],'Останній'],[a+1.49,'раз'],hold(),[a+1.96,'я'],[a+2.17,'обійму'],[a+2.92,'тебе'],[a+3.51,'^поглядом.',t[3]],rest()])
+ line(n+4,'chorus',[[t[4],'Вогонь,'],[a+6.48,'що'],[a+6.84,'ли^шила'],[b+.46,'ти'],[b+.73,'мені,',t[5]],[t[6],'^він'],[b+2.24,'так'],[b+2.53,'опалює'],[b+3.18,'ме^не',t[7]],[t[8],'зсе^редини.',t[9]]])
 }
 part('Приспів')
 chorus(16,[32.65,33.94,35.27,36.71,37.95,40.39,41.07,42.96,43.85,45.46])
 chorus(24,[46.88,48.17,49.5,50.94,52.14,54.6,55.3,57.18,58.12,59.6])
 part('Куплет 2')
-line(32,'verse',[[61.14,62.93,'Бо ти розуміла,'],[62.93,64.72,'як я можу мовчати.']])
-line(36,'verse',[[67.81,69.9,'Бо ти розуміла,'],[69.9,71.65,'я пробачу і буду'],[72.26,73.5,'пробачати.']])
-line(40,'verse',[[75.03,77.8,'Щоб тільки змінились чати.'],[78.6,81.41,'Говорити, а не мовчати.']])
-line(44,'verse',[[81.55,84.1,'Так боляче втрачати'],[84.9,88.6,'того, хто вчив тебе літати.']])
+line(32,'verse',[rest(),[61.14,'Бо'],[61.34,'ти'],[61.67,'розу^міла,'],[62.92,'як'],[63.15,'я'],[63.41,'можу'],[63.77,'мов^чати.',64.72],rest()])
+line(36,'verse',[[67.81,'^Бо'],[68,'ти'],[68.42,'розумі^ла,'],[69.94,'я'],[70.09,'пробачу'],[70.89,'і'],[71.12,'^буду',71.65],[72.26,'проба^чати.',73.5]])
+line(40,'verse',[rest(),[75.03,'Щоб'],[75.52,'тільки'],[75.96,'змі^нились'],[77.05,'чати.',77.8],rest(),[78.6,'Говорити,'],[79.79,'а'],[79.98,'^не'],[80.47,'мовчати.',81.35]])
+line(44,'verse',[[81.52,'Так',81.77],[81.77,'^боляче',82.58],[83.03,'втра^чати',84.1],[84.9,'то^го,'],[85.78,'хто'],[86.15,'вчив'],[86.59,'тебе'],[87.12,'^літати.',88.6]])
 part('Бридж')
-line(48,'bridge',[[89.29,91.09,'Я для тебе прикраса,'],[91.09,93.17,'ти для мене прекрасна.']])
-line(52,'bridge',[[96.44,98.14,'Я за тебе життя,'],[98.14,101.14,'ти хотіла просто кохатись.']])
-line(56,'bridge',[[103.51,105.25,'Я для тебе прикраса,'],[105.25,107.48,'ти для мене прекрасна.']])
-line(60,'bridge',[[110.61,112.38,'Я за тебе життя,'],[112.38,115.07,'ти хотіла просто кохатись,'],[115.07,116.93,'а я назавжди.']])
+function bridge(n,last){
+ const a=atBar(n),b=atBar(n+4)
+ line(n,'bridge',[rest(),[a+.41,'Я'],[a+.66,'для'],[a+.91,'тебе'],[a+1.38,'прикра^са,'],[a+2.05,'ти'],[a+2.22,'для'],[a+2.44,'мене'],[a+3.15,'пре^красна.',a+4.31],rest()])
+ const tail=last?[[b+5.11,'а'],[b+5.32,'^я'],[b+5.86,'назавжди.',116.93]]:[hold()]
+ line(n+4,'bridge',[rest(),[b+.44,'Я'],[b+.71,'за'],[b+.91,'тебе'],[b+1.42,'жит^тя,'],[b+2.04,'ти'],[b+2.35,'хотіла'],[b+3.31,'про^сто'],[b+4.12,'кохатись'+(last?',':'.'),b+5.11],...tail])
+}
+bridge(48,false)
+bridge(56,true)
 part('Фінальний приспів')
 chorus(64,[118.01,119.24,120.54,122.19,122.83,125.72,126.11,128.44,128.77,130.9])
 chorus(72,[131.89,133.41,134.79,136.29,137,139.76,140.55,142.54,142.96,145.19])
 part('Соло')
 for(let n=80;n<96;n+=4)line(n,'solo')
 line(96,'end')
+phrases.forEach((p,i)=>{p.end??=phrases[i+1]?.t??duration})
 rows.forEach((r,i)=>{
  r.end=rows[i+1]?.t??duration
  r.section.end=r.end
@@ -83,21 +101,33 @@ for(const s of sections){
  el(h,'small',time(s.t))
  for(const r of rows.filter(r=>r.section===s)){
   r.el=el($('sheet'),'div','','line')
-  r.el.onclick=()=>jump(r.t)
+  r.el.onclick=()=>jump(Math.min(r.t,r.cues[0]?.t??r.t))
   if(r.type==='count')el(r.el,'small','Два удари перед вступом гітари')
   else{
-   const group=el(r.el,'div','','chords')
-   for(const c of chords.filter(c=>c.row===r)){
-    c.btn=el(group,'button')
+   const hits=chords.filter(c=>c.row===r)
+   function attach(parent,c){
+    c.btn=el(parent,'button')
+    c.btn.title='Перейти до удару · '+time(c.t)
     c.btn.onclick=e=>{e.stopPropagation();jump(c.t)}
    }
-   if(!r.cues.length)el(r.el,'small',r.type==='end'?'Останній акорд · затихання':'Гітарне соло · '+(1+(r.n-80)/4)+' / 4')
-   else{
+   if(!r.cues.length){
+    const group=el(r.el,'div','','chords')
+    hits.forEach(c=>attach(group,c))
+    el(r.el,'small',r.type==='end'?'Останній акорд · затихання':'Гітарне соло · '+(1+(r.n-80)/4)+' / 4')
+   }else{
     const words=el(r.el,'div','','words')
-    for(const cue of phrases.filter(p=>p.row===r)){
-     cue.el=el(words,'span',cue.text)
-     cue.el.onclick=e=>{e.stopPropagation();jump(cue.t)}
-     words.append(' ')
+    for(const cue of r.cues){
+     const token=el(words,'span','','token')
+     const prior=r.cues[r.cues.indexOf(cue)-1]
+     if(prior?.end&&cue.t-prior.end>.6)el(token,'span','· ','breath')
+     const split=cue.word.split('^')
+     cue.el=el(token,'span',split[0],cue.t===null?'quiet':'syllable')
+     if(cue.chord!==undefined){
+      const pivot=el(cue.el,'span',split[1],'pivot')
+      attach(pivot,hits[cue.chord])
+      if(cue.chord===3||split[1].length<3)token.classList.add('space')
+     }
+     if(cue.t!==null)token.onclick=e=>{e.stopPropagation();jump(cue.t)}
     }
    }
   }
@@ -123,6 +153,14 @@ function redraw(){
  paint(true)
 }
 let pos=0,playing=false,frame=0,lastRow,lastChord,lastPhrase,lastPitch=-1,rate=1,base=0
+let lockedRow={t:0,end:duration}
+function lockLine(){
+ const r=phrases.find(p=>p.t<=pos&&pos<p.end)?.row??lastRow
+ const first=o=>Math.min(o.t,o.cues[0]?.t??o.t)
+ const next=rows[r.index+1]
+ lockedRow={t:first(r),end:next?first(next):duration}
+}
+$('loop').onchange=lockLine
 let shownPlaying=null
 let player=null,original=null,stems=null,voiceGain,bandGain,externalURL,lead=0
 const offline=!!window.localSong
@@ -172,12 +210,16 @@ function paint(force=false){
   lastChord=c
  }
  if(phrase!==lastPhrase){
+  if(phrase&&phrase.row!==r&&playing&&follow)reveal(phrase.row,false)
   lastPhrase?.el.classList.remove('on');phrase?.el.classList.add('on');lastPhrase=phrase
  }
  const n=Math.floor((pos-atBar(0))/beat+1e-6)
  const pulse=(n%4+4)%4
  for(const [i,d] of Array.from($('dots').children).entries())d.classList.toggle('lit',i===pulse&&pos>=atBar(-1)&&pos<atBar(97))
  const next=phrases.find(p=>p.t>pos)
+ const change=chords.find(o=>o.t>pos)
+ const toChange=change?Math.ceil((change.t-pos)/beat):0
+ $('coming').textContent=change&&toChange<=4?'Далі '+shapeName(change)+' · '+toChange:''
  const msg=next&&!phrase&&next.t-pos<beat*4?'До співу · '+Math.ceil((next.t-pos)/beat):Math.round(135*rate)+' BPM · '+(pos>=atBar(97)?'затихання':'доля '+(pulse+1)+'/4')
  $('status').textContent=playing?msg:'Пробіл · '+(pos>0&&pos<duration?'продовжити':'грати')
  if(shownPlaying!==playing){
@@ -208,17 +250,18 @@ function begin(){
  if(follow)reveal(rows.findLast(o=>o.t<=pos)||rows[0],false)
  cancelAnimationFrame(frame);tick()
 }
-function jump(t,scroll=false){
+function jump(t,scroll=false,relock=true){
  pos=Math.max(0,Math.min(duration,t));place();paint(true)
+ if(relock)lockLine()
  if(scroll)reveal(lastRow,true)
 }
 function tick(){
  if(!playing)return
  const t=player?Math.max(0,player.currentTime-lead):(now()-base)*rate
  const loop=$('loop').value
- const scope=loop==='line'?lastRow:loop==='part'?lastRow.section:{t:0,end:duration}
+ const scope=loop==='line'?lockedRow:loop==='part'?lastRow.section:{t:0,end:duration}
  if(loop!=='off'&&(t>=scope.end||player?.ended)){
-  jump(scope.t)
+  jump(scope.t,false,false)
   if(player?.paused)player.play().catch(pause)
  }else if(t>=duration||player?.ended){
   pos=Math.min(duration,t);pause();return
@@ -226,7 +269,12 @@ function tick(){
  frame=requestAnimationFrame(tick)
 }
 function toggle(){if(playing)pause();else begin()}
-function move(by){jump(rows[Math.max(0,Math.min(rows.length-1,lastRow.index+by))].t,true)}
+function move(by){
+ const from=lastPhrase?.row??lastRow
+ const target=rows[Math.max(0,Math.min(rows.length-1,from.index+by))]
+ jump(Math.min(target.t,target.cues[0]?.t??target.t),true)
+ reveal(target,true)
+}
 function changePlayer(target){
  if(player===target)return
  const run=playing
@@ -306,3 +354,4 @@ new ResizeObserver(()=>document.documentElement.style.setProperty('--offset',($(
 window.addEventListener('pagehide',pause)
 setupTuning('standard',pause)
 redraw()
+lockLine()

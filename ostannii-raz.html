@@ -66,7 +66,21 @@ h3 small{float:right;font-weight:400}
 .active .chords button{background:#fffaf6}
 .chords button.on{background:var(--rust);color:white}
 .words{font-size:17px;margin-top:3px}
-.words span.on{color:var(--rust);text-decoration:underline;text-underline-offset:4px}
+.words{display:flex;flex-wrap:wrap;column-gap:.29em;row-gap:6px;line-height:1.55;padding-right:6px}
+.token{display:inline-block;white-space:nowrap;position:relative;padding-top:34px}
+.pivot{position:relative}
+.pivot button{position:absolute;bottom:calc(100% + 6px);left:-3px;padding:3px 8px;line-height:1.27;font-size:16px;background:#e8f0ea;color:#23483f;border-radius:7px 7px 7px 0}
+.pivot button:before{content:'';position:absolute;left:3px;top:100%;height:6px;border-left:2px solid #79988a}
+.active .pivot button{background:white}
+.pivot button.on{background:var(--rust);color:white}
+.pivot button.on:before{border-color:var(--rust)}
+.syllable.on{color:#9e3715;background:#ffd2b8;border-radius:4px;box-shadow:0 0 0 2px #ffd2b8}
+.breath{display:inline-block;width:1.55em;text-align:center;color:#71817b}.quiet{color:#6c807b;font-weight:600;letter-spacing:2px}
+.token.space:last-child{padding-right:34px}
+.key{margin-top:8px}
+#coming{font-weight:600;color:var(--rust)}
+@media(max-width:650px){#coming{display:none}.words .pivot button{font-size:14px;padding:4px 6px}.words{padding-right:10px}}
+
 aside{position:sticky;top:var(--offset)}
 #shapes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}
 #shapes button{padding:6px 0;background:#fff;border:1px solid var(--line)}
@@ -137,7 +151,7 @@ aside{position:sticky;top:var(--offset)}
 <div id="tools" class="flex">
 <div class="buttons"><button id="prev" title="Попередній рядок (←)">│◀</button><button id="play" aria-label="Грати або призупинити пробілом"></button><button id="next" title="Наступний рядок (→)">▶│</button></div>
 <div id="now"><b id="position"></b><small id="status"></small></div>
-<div id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<small id="coming"></small><div id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <select id="speed" aria-label="Швидкість"><option value=".5">0,5×</option><option value=".65">0,65×</option><option value=".75">0,75×</option><option value=".9">0,9×</option><option value="1" selected>1×</option></select>
 <select id="loop" aria-label="Повтор"><option value="off">Без повтору</option><option value="line">Рядок ↻</option><option value="part">Розділ ↻</option><option value="all">Уся пісня ↻</option></select>
 <button id="follow" aria-pressed="true">Автопрокрутка</button>
@@ -158,6 +172,7 @@ aside{position:sticky;top:var(--offset)}
 <article class="card">
 <div class="flex spread"><h2>Акорди й текст</h2><select id="arrangement" aria-label="Гармонія"><option value="recording">За записом</option><option value="tabs">Зі скриншота</option></select></div>
 <p id="hint"></p>
+<small class="key"><b>···</b> — спершу удар, потім спів. <b>—</b> — зміни акорд, поки тягнеш звук. Акорд усередині слова бери на позначеному складі.</small>
 <div id="jump"></div><div id="sheet"></div>
 <small>Пробіл — пауза або продовження. Стрілки ← і → перемикають рядки. Натисни на акорд для переходу.</small>
 </article>
