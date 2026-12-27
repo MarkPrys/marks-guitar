@@ -3,17 +3,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#122625">
-<meta name="description" content="Mark's Guitar — пісні для гри на гітарі з інтерактивними акордами, налаштуванням строю та керуванням темпом.">
-<title>Mark's Guitar · Бібліотека пісень</title>
+<meta name="description" content="Holenkivske Lake Sessions — пісні для гри на гітарі з інтерактивними акордами, налаштуванням строю та керуванням темпом.">
+<title>Holenkivske Lake Sessions · Бібліотека пісень</title>
 <link rel="stylesheet" href="tuning.css">
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#1d302e;background:#f6f6f1;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-header{height:310px;position:relative;background:#122625;color:white;overflow:hidden}
+header{height:336px;position:relative;background:#122625;color:white;overflow:hidden}
 #art{position:absolute;height:100%;width:100%;inset:0}
 .wrap{width:min(1050px,91%);margin:auto;position:relative}
-.brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;letter-spacing:.03em;padding-top:42px}
-h1{font-size:clamp(50px,7vw,87px);letter-spacing:-.06em;line-height:1.12;margin:26px 0 10px}
+.brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;letter-spacing:.03em;padding-top:34px}
+h1{font-size:clamp(38px,5.3vw,67px);letter-spacing:-.06em;line-height:1.12;margin:14px 0 6px;max-width:550px}
 p,h2,h3{margin:0}
 header p{font-size:18px;color:#deebe4}
 main.wrap{margin-top:-35px;padding:27px 32px 32px;background:white;border-radius:20px;border:1px solid #e4e6df;box-shadow:0 6px 20px #12262308}
@@ -40,17 +40,26 @@ main.wrap{padding:18px 14px}h2{font-size:19px;margin-bottom:12px}a{padding:12px;
 .bobby .cover{background:linear-gradient(145deg,#edaf79,#833f33)}
 .bobby .record{filter:hue-rotate(155deg)}
 @media(max-width:700px){.bobby h3{padding-right:36px;font-size:19px}.bobby .tags{margin-top:24px}}
+.lake .cover{background:linear-gradient(150deg,#12525b,#a4c7b1)}
+.lake .record{filter:hue-rotate(25deg)}
+@media(max-width:700px){header{height:290px}h1{max-width:310px;line-height:1.04}.brand{padding-top:18px}.brand button{flex-shrink:0}header p{font-size:14px}}
 </style>
 <header>
 <svg id="art" viewBox="0 0 1440 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
 <div class="wrap">
-<div class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ff945f" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 10v4m4-8v12m4-16v20m4-16v12m4-10v8m4-6v4"/></svg>Гітарна практика<button id="tune">Налаштувати гітару</button></div>
-<h1>Mark's Guitar</h1>
+<div class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ff945f" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 10v4m4-8v12m4-16v20m4-16v12m4-10v8m4-6v4"/></svg>Шостка · Голенківське озеро<button id="tune">Налаштувати гітару</button></div>
+<h1>Holenkivske Lake Sessions</h1>
 <p>Обери пісню та грай у своєму темпі.</p>
 </div>
 </header>
 <main class="wrap">
 <h2>Бібліотека пісень</h2>
+<a href="ostannii-raz.html" class="lake">
+<div class="cover"><div class="record"></div></div>
+<div class="info"><h3>Останній раз</h3><p>ba.latskii</p>
+<div class="tags"><span>135 BPM</span><span>Am</span><span>F</span><span>C</span><span>G</span><span>Em</span></div></div>
+<div class="open"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4 20 12 7 20Z"/></svg></div>
+</a>
 <a href="nutshell.html">
 <div class="cover"><div class="record"></div></div>
 <div class="info"><h3>Nutshell</h3><p>Alice in Chains</p>

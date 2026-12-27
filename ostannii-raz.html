@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#122625">
+<title>Останній раз · ba.latskii · Holenkivske Lake Sessions</title>
+<link rel="stylesheet" href="tuning.css">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#193533;--orange:#f7834e;--pale:#fff0e5;--rust:#ae4421;--line:#e4e6df;--muted:#586d68;--offset:186px}
+body{margin:0;color:var(--ink);background:#f6f6f1;font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,select,input{font:inherit;color:inherit;accent-color:var(--rust)}
+button,select,a,input[type=range]{cursor:pointer;touch-action:manipulation}
+button,select{border:0;border-radius:10px;background:#eff3ef;font-size:14px;font-weight:600;padding:9px 13px}
+button:hover,select:hover{background:#e2ebe5}
+button.on,button[aria-pressed=true]{background:var(--pale);color:var(--rust)}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #ee8756;outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{position:relative;width:min(1100px,93%);margin:auto}
+header{height:254px;position:relative;color:white;background:#122625;overflow:hidden}
+#art{position:absolute;height:100%;width:100%;inset:0}
+.flex,nav,.artist,.buttons,label{display:flex;align-items:center;gap:12px}
+.spread,nav{justify-content:space-between}
+nav{height:72px;font-weight:650;font-size:15px}
+#tune{color:white;background:#102827c9;border:1px solid #ffffff55;border-radius:22px;font-size:13px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(40px,6vw,72px);line-height:1.1;letter-spacing:-.05em;margin:8px 0}
+.artist{font-size:19px}
+.artist a{font-size:14px;border-left:1px solid #fff6;padding-left:14px}
+.card{background:white;border-radius:18px;border:1px solid var(--line);padding:21px;min-width:0}
+#bar{position:sticky;top:5px;margin-top:-38px;z-index:3;box-shadow:0 6px 20px #1628260d;padding:15px 20px}
+#tools,#mix,#external{flex-wrap:wrap}
+#tools{gap:10px}
+.buttons{gap:5px}
+.buttons button{background:transparent;padding:9px}
+#play{background:var(--orange);width:45px;height:45px;border-radius:50%;display:grid;place-items:center}
+#play svg{width:24px;fill:var(--ink)}
+#now{flex:1;min-width:164px}
+#position{display:block}
+small,p,label{font-size:14px;color:var(--muted)}
+small{display:block;font-size:13px}
+label{gap:6px}
+#progress{margin:8px 0 7px;font:13px ui-monospace,monospace}
+#seek{flex:1;min-width:0;width:100%;margin:0}
+#mix,#external{border-top:1px solid var(--line);padding-top:10px;gap:12px}
+#external small{flex:1;min-width:160px;overflow-wrap:anywhere}
+#mix input{width:100px;margin:0}
+#mix button{font-size:13px}
+#dots{display:flex;gap:6px;margin:0 8px}
+#dots i{width:10px;height:10px;border-radius:50%;background:#dde4df}
+#dots .lit{background:#e9703f;transform:scale(1.25)}
+main{display:grid;grid-template-columns:1.75fr 1fr;gap:18px;margin:18px auto 60px;align-items:start}
+h2{font-size:21px;letter-spacing:-.03em}
+h3{font-size:17px;border-top:1px solid var(--line);margin:17px 0 10px;padding-top:16px}
+h3 small{float:right;font-weight:400}
+#jump{display:flex;gap:6px;flex-wrap:wrap;margin:15px 0 8px}
+#jump button{border-radius:24px;padding:7px 12px;font-size:13px}
+#jump .on{background:var(--ink);color:white}
+.line{padding:12px;border-radius:12px;cursor:pointer}
+.line.active{background:var(--pale);box-shadow:inset 3px 0 #f7834e}
+.line:hover:not(.active){background:#f6f7f3}
+.chords{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:5px}
+.chords button{font-weight:680;font-size:16px;padding:5px;background:#eaf0eb}
+.active .chords button{background:#fffaf6}
+.chords button.on{background:var(--rust);color:white}
+.words{font-size:17px;margin-top:3px}
+.words span.on{color:var(--rust);text-decoration:underline;text-underline-offset:4px}
+aside{position:sticky;top:var(--offset)}
+#shapes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}
+#shapes button{padding:6px 0;background:#fff;border:1px solid var(--line)}
+#shapes button.on{background:var(--pale);border-color:#ed9a6f}
+#shapes svg{display:block;width:100%;max-height:90px}
+#shapes small{font:11px monospace}
+#pitchBox{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+#pitch{width:100%;height:100px;display:block;margin:10px 0;background:#163331;border-radius:10px}
+#note{color:var(--rust);font-weight:600}
+#hint{margin-top:9px}
+#arrangement{font-size:13px}
+#follow{font-size:13px}
+@media(max-width:920px){
+ main{grid-template-columns:1fr}
+ aside{position:static;grid-row:1}
+ #shapes{grid-template-columns:repeat(5,1fr)}
+ #shapes svg{max-height:75px}
+ #pitch{height:68px}
+ #bar{padding:12px}
+ #mix{gap:7px}
+}
+@media(max-width:650px){
+ header{height:224px}
+ #art{width:155%;left:-50%}
+ nav{height:66px;font-size:13px}
+ nav a{max-width:50%;line-height:1.2}
+ #tune{font-size:12px;padding:8px 10px}
+ .artist{font-size:17px}
+ .card{padding:14px}
+ #bar{padding:9px;top:0}
+ #tools,#mix,#external{gap:6px}
+ #now{min-width:calc(100% - 135px)}
+ #dots{display:none}
+ #play{width:40px;height:40px}
+ #tools select,#tools button,#mix button,#external button{padding:7px 8px;font-size:12px}
+ #bar small,#mix label{font-size:12px}
+ #mix input{width:57px}
+ #mix{justify-content:space-between}
+ #progress{margin:4px 0}
+ #tools select{flex:auto}
+ #follow,#arrangement{padding:7px;font-size:12px}
+ .words{font-size:15px}
+ .line{padding:10px 7px}
+ #shapes{gap:3px}
+ #shapes small{font-size:10px}
+ h2{font-size:18px}
+ h3{margin:10px 0 6px}
+ main{margin-top:12px;gap:12px}
+}
+#sing{margin-left:auto}
+@media(min-width:921px) and (max-height:820px){
+ #pitch{height:74px}
+ #pitchBox{margin-top:8px;padding-top:7px}
+ aside.card{padding:14px}
+ #shapes svg{max-height:76px}
+ #shapes{margin:9px 0}
+}
+@media(max-width:650px){#sing{margin:0}#mix{gap:5px}#mix button{font-size:12px;padding:6px 8px}#mix input{width:53px}}
+</style>
+<header>
+<svg id="art" viewBox="0 0 1440 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+<div class="wrap"><nav><a href="index.html">← Holenkivske Lake Sessions</a><button id="tune">Налаштувати гітару</button></nav>
+<h1>Останній раз</h1>
+<div class="artist">ba.latskii <a target="_blank" rel="noopener" href="https://music.youtube.com/watch?v=jOeuBlYgFik&amp;si=7LOUByx_nFQFpIFx&amp;drli=1">YouTube Music ↗</a></div>
+</div></header>
+<div class="wrap">
+<section class="card" id="bar">
+<div id="tools" class="flex">
+<div class="buttons"><button id="prev" title="Попередній рядок (←)">│◀</button><button id="play" aria-label="Грати або призупинити пробілом"></button><button id="next" title="Наступний рядок (→)">▶│</button></div>
+<div id="now"><b id="position"></b><small id="status"></small></div>
+<div id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<select id="speed" aria-label="Швидкість"><option value=".5">0,5×</option><option value=".65">0,65×</option><option value=".75">0,75×</option><option value=".9">0,9×</option><option value="1" selected>1×</option></select>
+<select id="loop" aria-label="Повтор"><option value="off">Без повтору</option><option value="line">Рядок ↻</option><option value="part">Розділ ↻</option><option value="all">Уся пісня ↻</option></select>
+<button id="follow" aria-pressed="true">Автопрокрутка</button>
+</div>
+<div id="progress" class="flex"><span id="elapsed">0:00</span><input type="range" min="0" max="179.5" step=".01" value="0" id="seek" aria-label="Позиція"><span>2:59</span></div>
+<div id="mix" class="flex" hidden>
+<button id="original">Запис</button><button id="voiceOnly">Лише вокал</button><button id="bandOnly">Без вокалу</button>
+<label>Вокал<input type="range" id="voice" min="0" max="100" value="90"></label>
+<label>Супровід<input type="range" id="band" min="0" max="100" value="65"></label>
+<button id="sing">До співу →</button>
+</div>
+<div id="external" class="flex">
+<button id="choose">＋ Мій запис</button><input id="upload" type="file" accept="audio/*,video/*,.mov,.mp3,.m4a,.wav" hidden>
+<small id="fileStatus">Таби без аудіо. Додай свій запис для спільного відтворення або стеж за підсвічуванням у тиші.</small>
+</div>
+</section>
+<main>
+<article class="card">
+<div class="flex spread"><h2>Акорди й текст</h2><select id="arrangement" aria-label="Гармонія"><option value="recording">За записом</option><option value="tabs">Зі скриншота</option></select></div>
+<p id="hint"></p>
+<div id="jump"></div><div id="sheet"></div>
+<small>Пробіл — пауза або продовження. Стрілки ← і → перемикають рядки. Натисни на акорд для переходу.</small>
+</article>
+<aside class="card">
+<div class="flex spread"><h2>Аплікатури</h2><button id="easy" aria-pressed="true">Без баре</button></div>
+<div id="shapes"></div>
+<small id="legend"></small>
+<p>E Standard · 135 BPM · 4/4. На кожен акорд відведено такт. Для початку грай по одному удару вниз на першу долю.</p>
+<div id="pitchBox" hidden>
+<div class="flex spread"><b>Мелодія вокалу</b><span id="note">—</span></div>
+<canvas id="pitch" width="720" height="200"></canvas>
+<small>Рух голосу за записом. Риска показує поточну мить, висота ноти приблизна.</small>
+</div>
+</aside>
+</main>
+</div>
+<script src="landscape.js"></script>
+<script src="tuning.js"></script>
+<!-- private audio -->
+<script src="ostannii.js"></script>
+</html>
