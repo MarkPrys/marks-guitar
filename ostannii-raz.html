@@ -139,6 +139,9 @@ aside{position:sticky;top:var(--offset)}
  #shapes{margin:9px 0}
 }
 @media(max-width:650px){#sing{margin:0}#mix{gap:5px}#mix button{font-size:12px;padding:6px 8px}#mix input{width:53px}}
+#volumeLabel{font-weight:600;color:var(--ink)}
+#volumeLabel input{width:96px;margin:0}
+@media(max-width:650px){#volumeLabel input{width:75px}#external small{min-width:100%}}
 </style>
 <header>
 <svg id="art" viewBox="0 0 1440 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
@@ -164,8 +167,10 @@ aside{position:sticky;top:var(--offset)}
 <button id="sing">До співу →</button>
 </div>
 <div id="external" class="flex">
+<label id="volumeLabel">Гітара <input id="guitarLevel" type="range" min="0" max="100" value="86" aria-label="Гучність гітари"></label>
+<button id="backToGuitar" hidden>До гітари</button>
 <button id="choose">＋ Мій запис</button><input id="upload" type="file" accept="audio/*,video/*,.mov,.mp3,.m4a,.wav" hidden>
-<small id="fileStatus">Таби без аудіо. Додай свій запис для спільного відтворення або стеж за підсвічуванням у тиші.</small>
+<small id="fileStatus">Звучать навчальні акорди. Для співу під запис вибери свій аудіофайл.</small>
 </div>
 </section>
 <main>
@@ -191,6 +196,18 @@ aside{position:sticky;top:var(--offset)}
 </div>
 <script src="landscape.js"></script>
 <script src="tuning.js"></script>
-<!-- private audio -->
-<script src="ostannii.js"></script>
+<script src="practice.js"></script>
+<script>
+function loadLesson(){
+ const script=document.createElement('script')
+ script.src='ostannii.js?v=2'
+ document.body.append(script)
+}
+if(location.protocol==='file:'){
+ const bundle=document.createElement('script')
+ bundle.src='local/song.js'
+ bundle.onload=bundle.onerror=loadLesson
+ document.body.append(bundle)
+}else loadLesson()
+</script>
 </html>

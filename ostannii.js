@@ -108,7 +108,11 @@ for(const s of sections){
    function attach(parent,c){
     c.btn=el(parent,'button')
     c.btn.title='Перейти до удару · '+time(c.t)
-    c.btn.onclick=e=>{e.stopPropagation();jump(c.t)}
+    c.btn.onclick=e=>{
+     e.stopPropagation()
+     jump(c.t)
+     if(!playing)previewChord(shapeName(c))
+    }
    }
    if(!r.cues.length){
     const group=el(r.el,'div','','chords')
@@ -145,6 +149,7 @@ function redraw(){
    const list=chords.filter(c=>shapeName(c)===name)
    const hit=list.find(c=>c.t>pos+.05)||list[0]
    if(hit)jump(hit.t,true)
+   if(!playing)previewChord(name)
   }
   b.hidden=!chords.some(c=>shapeName(c)===name)
  }
@@ -165,6 +170,42 @@ let shownPlaying=null
 let player=null,original=null,stems=null,voiceGain,bandGain,externalURL,lead=0
 const offline=!!window.localSong
 const now=()=>performance.now()/1000
+// The browser plays the same chord shapes as the diagram when no track is loaded.
+let stroke=null,clickGain=null
+function stopInstrument(){
+ practice.stop()
+ if(clickGain){clickGain.gain.setTargetAtTime(0,ctx.currentTime,.004);clickGain=null}
+ stroke=null
+}
+function previewChord(name){
+ ready()
+ practice.playFrets([...shapes[name][0]])
+}
+function countClick(first){
+ const osc=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime
+ clickGain=gain
+ osc.type='triangle'
+ osc.frequency.value=first?970:740
+ gain.gain.setValueAtTime(.19*Number($('guitarLevel').value)/100,t)
+ gain.gain.exponentialRampToValueAtTime(.00001,t+.11)
+ osc.connect(gain).connect(ctx.destination)
+ osc.start(t);osc.stop(t+.12)
+}
+function playExercise(c){
+ if(!playing||player)return
+ if(!c){
+  const count=pos<atBar(-1)?-1:pos<atBar(-1)+beat*2?0:1
+  if(count!==stroke&&count>=0)countClick(count===0)
+  stroke=count
+  return
+ }
+ const name=shapeName(c)
+ const brush=c.row.type!=='end'&&pos-c.t>=2*beat
+ const key=c.t+'-'+name+'-'+brush
+ if(stroke===key)return
+ practice.playFrets([...shapes[name][0]],brush&&stroke===c.t+'-'+name+'-false')
+ stroke=key
+}
 const formatNote=m=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','B♭','B'][m%12]+(Math.floor(m/12)-1)
 function pitch(){
  if(!window.melody)return
@@ -195,6 +236,7 @@ function reveal(r,force){
 }
 function paint(force=false){
  const r=rows.findLast(o=>o.t<=pos)||rows[0],c=chords.findLast(o=>o.t<=pos)
+ playExercise(c)
  const phrase=phrases.find(p=>p.t<=pos&&pos<p.end)
  if(force||r!==lastRow){
   lastRow?.el.classList.remove('active');lastRow?.section.btn.classList.remove('on')
@@ -238,10 +280,15 @@ function place(){
  }
 }
 function pause(){
+ stopInstrument()
  playing=false;cancelAnimationFrame(frame);player?.pause();paint()
 }
 function begin(){
  if(pos>=duration-.02||player?.ended)jump(0)
+ stopInstrument()
+ if(!player||player===stems)ready()
+ // Skip only the quiet lead-in of the known session, not a user-selected file.
+ if(pos===0&&(!player||offline))jump(player===stems&&+$('band').value===0?atBar(0):atBar(-1))
  playing=true;place()
  if(player)player.play().catch(e=>{
   if(e.name==='AbortError')return
@@ -251,6 +298,7 @@ function begin(){
  cancelAnimationFrame(frame);tick()
 }
 function jump(t,scroll=false,relock=true){
+ stopInstrument()
  pos=Math.max(0,Math.min(duration,t));place();paint(true)
  if(relock)lockLine()
  if(scroll)reveal(lastRow,true)
@@ -261,7 +309,8 @@ function tick(){
  const loop=$('loop').value
  const scope=loop==='line'?lockedRow:loop==='part'?lastRow.section:{t:0,end:duration}
  if(loop!=='off'&&(t>=scope.end||player?.ended)){
-  jump(scope.t,false,false)
+  const repeatStart=scope.t===0&&(!player||offline)?atBar(-1):scope.t
+  jump(repeatStart,false,false)
   if(player?.paused)player.play().catch(pause)
  }else if(t>=duration||player?.ended){
   pos=Math.min(duration,t);pause();return
@@ -318,21 +367,32 @@ if(offline){
  $('voice').oninput=$('band').oninput=mix
  presets()
 }
+function useGuitar(message){
+ pause()
+ if(externalURL)URL.revokeObjectURL(externalURL)
+ externalURL=null;lead=0;player=null
+ $('volumeLabel').hidden=false
+ $('backToGuitar').hidden=true
+ $('fileStatus').textContent=message||'Звучать навчальні акорди. Для співу під запис вибери свій аудіофайл.'
+}
+$('backToGuitar').onclick=()=>useGuitar()
 $('choose').onclick=()=>{pause();$('upload').click()}
 $('upload').onchange=()=>{
  const file=$('upload').files[0]
  if(!file)return
  $('upload').value=''
  pause()
- if(externalURL)URL.revokeObjectURL(externalURL)
+ useGuitar('Відкриваю запис…')
  externalURL=URL.createObjectURL(file)
- const record=new Audio()
+ const record=new Audio(),fileURL=externalURL
  record.onloadedmetadata=()=>{
+  if(fileURL!==externalURL)return
   lead=/\.mov$/i.test(file.name)?.066:0
   changePlayer(record)
+  $('volumeLabel').hidden=true;$('backToGuitar').hidden=false
   $('fileStatus').textContent=file.name+' · '+(Math.abs(record.duration-180)>2?'Час запису відрізняється, збіг приблизний.':'Синхронізація за версією MOV.')
  }
- record.onerror=()=>{player=null;$('fileStatus').textContent='Браузер не підтримує цей файл. Спробуй MP3 або M4A.'}
+ record.onerror=()=>{if(externalURL===fileURL)useGuitar('Файл недоступний. Увімкнено навчальну гітару. Можна вибрати MP3 або M4A.')}
  record.src=externalURL
 }
 $('play').onclick=toggle
